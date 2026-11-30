@@ -214,7 +214,7 @@ export const POST = async (context) => {
         if (unauthorizedResponse) return unauthorizedResponse;
 
         const {
-            currency = "USD",
+            currency = "GBP",
             accentColor = null,
             description = null,
             private: isPrivate = false,

@@ -259,7 +259,7 @@ export default {
             mdiAlert,
             mdiPlus,
             newList: {
-                currency: "USD",
+                currency: "GBP",
                 accentColor: "#083C62",
                 description: "",
                 private: this.private,
@@ -289,7 +289,7 @@ export default {
                 this.loading = false;
                 this.listTypeSelected = false;
                 this.newList = {
-                    currency: "USD",
+                    currency: "GBP",
                     accentColor: "#083C62",
                     description: "",
                     private: false,

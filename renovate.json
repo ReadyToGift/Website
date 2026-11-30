@@ -1,6 +1,6 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "extends": ["config:best-practices"],
+    "extends": ["config:best-practices", "group:all"],
     "timezone": "Europe/London",
     "separateMajorMinor": false,
     "lockFileMaintenance": {
@@ -16,34 +16,6 @@
         {
             "matchManagers": ["npm"],
             "minimumReleaseAge": "7 days"
-        },
-        {
-            "matchPackageNames": ["node-appwrite"],
-            "groupName": "Migration tooling"
-        },
-        {
-            "matchPackageNames": ["astro", "@astrojs/*"],
-            "groupName": "astro"
-        },
-        {
-            "matchPackageNames": ["better-auth", "@better-auth/*"],
-            "groupName": "better-auth"
-        },
-        {
-            "matchPackageNames": ["@dicebear/*"],
-            "groupName": "dicebear"
-        },
-        {
-            "matchPackageNames": ["nanostores", "@nanostores/*"],
-            "groupName": "nanostores"
-        },
-        {
-            "matchPackageNames": ["@polar-sh/*"],
-            "groupName": "polar"
-        },
-        {
-            "matchPackageNames": ["@sentry/*"],
-            "groupName": "sentry"
         },
         {
             "matchUpdateTypes": ["pin", "pinDigest"],

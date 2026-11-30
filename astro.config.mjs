@@ -22,11 +22,15 @@ const isCloudflare =
     !!process.env.CF_PAGES_COMMIT_SHA;
 
 const domain = process.env.DOMAIN || "readyto.gift";
-const allowedDomains =
-    process.env.ALLOWED_DOMAINS?.split(",") ||
-    (process.env.DOMAIN
-        ? [process.env.DOMAIN]
-        : ["readyto.gift", "*.readyto.gift"]);
+let allowedDomains;
+if (domain === "readyto.gift") {
+    allowedDomains = ["readyto.gift", "*.readyto.gift"];
+} else {
+    allowedDomains = (process.env.ALLOWED_DOMAINS || "")
+        .split(",")
+        .map((hostname) => hostname.trim())
+        .filter(Boolean);
+}
 
 const buildCommit =
     process.env.CF_PAGES_COMMIT_SHA ||
@@ -42,6 +46,7 @@ const buildCommit =
             return "unknown";
         }
     })();
+const buildDate = new Date().toISOString();
 
 const r2ImageHost = process.env.CLOUDFLARE_R2_ENDPOINT
     ? new URL(process.env.CLOUDFLARE_R2_ENDPOINT).hostname
@@ -71,12 +76,14 @@ export default defineConfig({
         enabled: false,
     },
 
-    security: {
-        allowedDomains: allowedDomains.map((d) => ({
-            hostname: d,
-            protocol: "https",
-        })),
-    },
+    security: allowedDomains.length
+        ? {
+              allowedDomains: allowedDomains.map((hostname) => ({
+                  hostname,
+                  protocol: "https",
+              })),
+          }
+        : undefined,
 
     env: {
         schema: {
@@ -84,6 +91,16 @@ export default defineConfig({
                 context: "server",
                 access: "secret",
                 default: isCloudflare,
+            }),
+            DOMAIN: envField.string({
+                context: "server",
+                access: "secret",
+                default: domain,
+            }),
+            TRUSTED_PROXY_HEADERS: envField.boolean({
+                context: "server",
+                access: "secret",
+                default: false,
             }),
             UMAMI_URL: envField.string({
                 context: "server",
@@ -101,6 +118,11 @@ export default defineConfig({
                 optional: true,
             }),
             SENTRY_DSN: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
+            ALLOWED_DOMAINS: envField.string({
                 context: "server",
                 access: "secret",
                 optional: true,
@@ -198,9 +220,14 @@ export default defineConfig({
                 default: 3,
             }),
             BUILD_COMMIT: envField.string({
-                context: "server",
+                context: "client",
                 access: "public",
                 default: buildCommit,
+            }),
+            BUILD_DATE: envField.string({
+                context: "client",
+                access: "public",
+                default: buildDate,
             }),
 
             CLOUDFLARE_R2_ENDPOINT: envField.string({
