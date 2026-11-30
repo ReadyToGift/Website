@@ -70,6 +70,12 @@ body:has(.wedding-theme) {
     background: #f8f7f0;
     color: #151515;
     color-scheme: light;
+    font-family: var(--wedding-secondary-font, Georgia, serif);
+    font-style: normal;
+}
+
+body:has(.wedding-theme) :is(em, i, cite, dfn) {
+    font-style: normal;
 }
 
 main.astro-main.wedding-page {
@@ -95,7 +101,7 @@ header.wedding-page .page-actions {
 }
 
 header.wedding-page .brand {
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--wedding-secondary-font, Georgia, serif);
     font-size: 1.35rem;
     font-weight: 400;
 }
@@ -106,20 +112,19 @@ header.wedding-page .brand {
     --wedding-button: color-mix(in srgb, var(--wedding-accent) 20%, #a8d8f4);
     background: var(--wedding-paper);
     display: grid;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--wedding-secondary-font, Georgia, serif);
     grid-template-columns: var(--page-grid-columns);
     min-width: 0;
 }
 
 .wedding-theme h1,
-.wedding-theme h2,
-.wedding-theme h3 {
-    font-family: Georgia, "Times New Roman", serif !important;
+.wedding-theme h2 {
+    font-family: var(--wedding-primary-font, Georgia, serif) !important;
     font-weight: 400;
 }
 
 .wedding-theme .v-btn__content {
-    font-family: Georgia, "Times New Roman", serif !important;
+    font-family: var(--wedding-secondary-font, Georgia, serif) !important;
 }
 
 .wedding-heading {
@@ -141,7 +146,7 @@ header.wedding-page .brand {
     flex-wrap: wrap;
     gap: 0.55rem;
     justify-content: center;
-    font-family: "Segoe Print", "Bradley Hand", "Apple Chancery", cursive;
+    font-family: var(--wedding-secondary-font, Georgia, serif);
     font-size: clamp(1.35rem, 2.25vw, 2rem);
     line-height: 1.2;
 }
@@ -293,7 +298,7 @@ html[data-wedding-items-view="grid"] .registry-group-title {
 
 .wedding-thanks {
     color: var(--wedding-accent);
-    font-family: "Segoe Print", "Bradley Hand", "Apple Chancery", cursive;
+    font-family: var(--wedding-secondary-font, Georgia, serif);
     font-size: clamp(2.7rem, 5vw, 4rem);
     grid-column: content;
     line-height: 1.2;

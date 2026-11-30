@@ -65,6 +65,8 @@ export const GET = async (context) => {
                 description: lists.description,
                 currency: lists.currency,
                 accentColor: lists.accentColor,
+                primaryFont: lists.primaryFont,
+                secondaryFont: lists.secondaryFont,
                 shortUrl: lists.shortUrl,
                 private: lists.private,
                 spoilSurprises: lists.spoilSurprises,

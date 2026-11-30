@@ -105,6 +105,14 @@
         />
     </template>
     <template v-if="list.type === 'wedding'">
+        <WeddingFontSelect
+            v-model="list.primaryFont"
+            label="Primary font"
+        />
+        <WeddingFontSelect
+            v-model="list.secondaryFont"
+            label="Secondary font"
+        />
         <div class="accent-picker mt-4">
             <div class="accent-picker-title">Accent colour</div>
             <fieldset class="accent-options">
@@ -162,7 +170,13 @@
 <script setup>
 import { computed, watch } from "vue";
 import RevertPrompt from "@/components/RevertPrompt.vue";
+import WeddingFontSelect from "@/components/wedding/WeddingFontSelect.vue";
 import { currencies } from "@/stores/currency";
+import {
+    DEFAULT_WEDDING_PRIMARY_FONT,
+    DEFAULT_WEDDING_SECONDARY_FONT,
+    normalizeWeddingFont,
+} from "@/utils/weddingFonts";
 import { WEDDING_ACCENTS } from "@/utils/weddingTheme";
 
 const list = defineModel("list");
@@ -188,6 +202,14 @@ watch(
         if (type === "wedding") {
             list.value.private = true;
             list.value.spoilSurprises = false;
+            list.value.primaryFont = normalizeWeddingFont(
+                list.value.primaryFont,
+                DEFAULT_WEDDING_PRIMARY_FONT,
+            );
+            list.value.secondaryFont = normalizeWeddingFont(
+                list.value.secondaryFont,
+                DEFAULT_WEDDING_SECONDARY_FONT,
+            );
         }
     },
     { immediate: true },

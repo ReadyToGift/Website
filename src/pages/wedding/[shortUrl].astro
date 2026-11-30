@@ -1,5 +1,8 @@
 ---
 import { and, eq, inArray, isNull } from "drizzle-orm";
+import "@fontsource-variable/lora/wght.css";
+import "@fontsource/libertinus-serif-display/latin-400.css";
+import "@fontsource/luxurious-script/latin-400.css";
 import "vuetify/styles";
 import "@/assets/wedding.scss";
 import { requireAuth } from "@/auth";
@@ -13,6 +16,12 @@ import { db } from "@/db";
 import AstroLayout from "@/layouts/AstroLayout.astro";
 import { fulfillments, items, lists as listsTable } from "@/schema";
 import { groupListItems, WEDDING_PRICE_GROUPS } from "@/utils/listItems";
+import {
+    DEFAULT_WEDDING_PRIMARY_FONT,
+    DEFAULT_WEDDING_SECONDARY_FONT,
+    normalizeWeddingFont,
+    weddingFontFamily,
+} from "@/utils/weddingFonts";
 import { focusPosition } from "@/utils/weddingFocus";
 import {
     normalizeWeddingAccent,
@@ -87,9 +96,20 @@ const itemGroups = groupListItems({
 });
 const accentColor = normalizeWeddingAccent(list.accentColor);
 const accentTheme = weddingAccentTheme(accentColor);
+const primaryFont = normalizeWeddingFont(
+    list.primaryFont,
+    DEFAULT_WEDDING_PRIMARY_FONT,
+);
+const secondaryFont = normalizeWeddingFont(
+    list.secondaryFont,
+    DEFAULT_WEDDING_SECONDARY_FONT,
+);
+const bodyStyle = `--wedding-primary-font: ${weddingFontFamily(primaryFont)}; --wedding-secondary-font: ${weddingFontFamily(secondaryFont)};`;
 const editableList = {
     currency: list.currency,
     accentColor,
+    primaryFont,
+    secondaryFont,
     description: list.description,
     id: list.id,
     private: list.private,
@@ -106,6 +126,7 @@ const editableList = {
 <AstroLayout
     title={list.title}
     accentColor={accentColor}
+    bodyStyle={bodyStyle}
     pageClass="wedding-page"
 >
     <script is:inline>

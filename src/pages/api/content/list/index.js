@@ -11,6 +11,11 @@ import {
     validateImageDataUrl,
 } from "@/utils/validation";
 import { normalizeFocus } from "@/utils/weddingFocus";
+import {
+    DEFAULT_WEDDING_PRIMARY_FONT,
+    DEFAULT_WEDDING_SECONDARY_FONT,
+    normalizeWeddingFont,
+} from "@/utils/weddingFonts";
 import { normalizeWeddingAccent } from "@/utils/weddingTheme";
 
 export const prerender = false;
@@ -80,6 +85,8 @@ export const GET = async (context) => {
                 description: lists.description,
                 currency: lists.currency,
                 accentColor: lists.accentColor,
+                primaryFont: lists.primaryFont,
+                secondaryFont: lists.secondaryFont,
                 shortUrl: lists.shortUrl,
                 private: lists.private,
                 spoilSurprises: lists.spoilSurprises,
@@ -258,6 +265,8 @@ export const POST = async (context) => {
         const {
             currency = "GBP",
             accentColor = null,
+            primaryFont = null,
+            secondaryFont = null,
             description = null,
             private: isPrivate = false,
             shortUrl = null,
@@ -349,6 +358,20 @@ export const POST = async (context) => {
             .values({
                 author: user.id,
                 accentColor: cleanAccentColor,
+                primaryFont:
+                    type === "wedding"
+                        ? normalizeWeddingFont(
+                              primaryFont,
+                              DEFAULT_WEDDING_PRIMARY_FONT,
+                          )
+                        : null,
+                secondaryFont:
+                    type === "wedding"
+                        ? normalizeWeddingFont(
+                              secondaryFont,
+                              DEFAULT_WEDDING_SECONDARY_FONT,
+                          )
+                        : null,
                 currency,
                 description: cleanDescription,
                 private: Boolean(isPrivate),
@@ -495,6 +518,8 @@ export const PUT = async (context) => {
         const allowedFields = [
             "currency",
             "accentColor",
+            "primaryFont",
+            "secondaryFont",
             "description",
             "private",
             "shortUrl",
@@ -535,6 +560,22 @@ export const PUT = async (context) => {
             changes.accentColor =
                 existingList.type === "wedding"
                     ? normalizeWeddingAccent(changes.accentColor)
+                    : null;
+        if ("primaryFont" in changes)
+            changes.primaryFont =
+                existingList.type === "wedding"
+                    ? normalizeWeddingFont(
+                          changes.primaryFont,
+                          DEFAULT_WEDDING_PRIMARY_FONT,
+                      )
+                    : null;
+        if ("secondaryFont" in changes)
+            changes.secondaryFont =
+                existingList.type === "wedding"
+                    ? normalizeWeddingFont(
+                          changes.secondaryFont,
+                          DEFAULT_WEDDING_SECONDARY_FONT,
+                      )
                     : null;
         const newSectionImageIDs = [];
         if ("weddingSections" in changes) {

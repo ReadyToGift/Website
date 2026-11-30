@@ -120,7 +120,7 @@ const reloadRegistry = () => reloadAtWeddingAnchor();
 }
 
 .wedding-item-actions :deep(.v-btn) {
-    font-family: Georgia, "Times New Roman", serif !important;
+    font-family: var(--wedding-secondary-font, Georgia, serif) !important;
     font-size: 0.95rem;
     letter-spacing: normal;
     padding-inline: 0.75rem;

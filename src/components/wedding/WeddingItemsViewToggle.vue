@@ -69,7 +69,7 @@ watch(mode, (value) => {
 
 .view-toggle :deep(.v-btn) {
     color: var(--wedding-accent, #083c62);
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--wedding-secondary-font, Georgia, serif);
     font-size: 0.95rem;
     min-width: 5.5rem;
     padding-inline: 0.75rem;

@@ -186,6 +186,11 @@ import { config as configStore } from "@/stores/config";
 import { create as createDialog } from "@/stores/dialogs";
 import { adjustCount } from "@/stores/userLists";
 import { handleFetch } from "@/utils/handleFetch";
+import {
+    DEFAULT_WEDDING_PRIMARY_FONT,
+    DEFAULT_WEDDING_SECONDARY_FONT,
+    normalizeWeddingFont,
+} from "@/utils/weddingFonts";
 
 export default {
     title: "ListDialog",
@@ -237,7 +242,17 @@ export default {
                 this.editedList = {
                     currency: this.list.currency,
                     ...(this.list.type === "wedding"
-                        ? { accentColor: this.list.accentColor || "#083C62" }
+                        ? {
+                              accentColor: this.list.accentColor || "#083C62",
+                              primaryFont: normalizeWeddingFont(
+                                  this.list.primaryFont,
+                                  DEFAULT_WEDDING_PRIMARY_FONT,
+                              ),
+                              secondaryFont: normalizeWeddingFont(
+                                  this.list.secondaryFont,
+                                  DEFAULT_WEDDING_SECONDARY_FONT,
+                              ),
+                          }
                         : {}),
                     description: this.list.description,
                     private: this.list.private,
