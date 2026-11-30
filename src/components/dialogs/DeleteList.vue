@@ -18,6 +18,16 @@
             </v-btn>
             <v-btn
                 v-bind="activatorProps"
+                :prepend-icon="mdiDelete"
+                color="error"
+                rounded="0"
+                variant="text"
+                v-else-if="compact"
+            >
+                Delete list
+            </v-btn>
+            <v-btn
+                v-bind="activatorProps"
                 :icon="mdiDelete"
                 title="Delete List"
                 color="error"

@@ -30,15 +30,27 @@
                         Save sections
                     </v-btn>
                 </template>
-                <v-btn
+                <v-btn-group
                     v-else
-                    :prepend-icon="mdiPencil"
-                    color="primary"
-                    variant="outlined"
-                    @click="startEditing"
+                    class="editor-button-group"
+                    role="group"
+                    aria-label="Wedding list controls"
+                    border
+                    divided
+                    rounded="0"
+                    variant="text"
+                    :direction="$vuetify.display.xs ? 'vertical' : 'horizontal'"
                 >
-                    Edit sections
-                </v-btn>
+                    <v-btn
+                        :prepend-icon="mdiFormatListBulleted"
+                        rounded="0"
+                        variant="text"
+                        @click="startEditing"
+                    >
+                        Edit sections
+                    </v-btn>
+                    <slot name="management-actions" />
+                </v-btn-group>
             </div>
         </div>
 
@@ -270,12 +282,13 @@ import {
     mdiArrowDown,
     mdiArrowUp,
     mdiDelete,
-    mdiPencil,
+    mdiFormatListBulleted,
     mdiPlus,
 } from "@mdi/js";
 import { ref } from "vue";
 import { Cropper } from "vue-advanced-cropper";
 import "vue-advanced-cropper/dist/style.css";
+import { VBtnGroup } from "vuetify/components";
 import {
     focusAfterDrag,
     focusPosition,
@@ -693,6 +706,30 @@ const save = () => {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+}
+.editor-button-group {
+    background: var(--wedding-paper, #fff);
+    border-color: var(--wedding-accent, #083c62);
+    box-shadow: none;
+    height: auto;
+}
+.editor-button-group :deep(.v-btn) {
+    color: var(--wedding-accent, #083c62);
+    font-size: 0.95rem;
+    min-height: 3rem;
+    letter-spacing: normal;
+    padding-inline: 1rem;
+    text-transform: none;
+}
+.editor-button-group :deep(.v-btn.text-error) {
+    color: rgb(var(--v-theme-error));
+}
+.editor-button-group :deep(.v-btn:hover),
+.editor-button-group :deep(.v-btn:focus-visible) {
+    background: var(--wedding-accent-light, #e1eef7);
+}
+.editor-button-group.v-btn-group--vertical :deep(.v-btn) {
+    justify-content: flex-start;
 }
 .section-order-actions {
     display: flex;

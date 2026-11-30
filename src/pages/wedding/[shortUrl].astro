@@ -1,5 +1,6 @@
 ---
 import { and, eq, inArray, isNull } from "drizzle-orm";
+import "vuetify/styles";
 import "@/assets/wedding.scss";
 import { requireAuth } from "@/auth";
 import ItemCard from "@/components/wedding/ItemCard.astro";
@@ -113,6 +114,24 @@ const editableList = {
             document.documentElement.dataset.weddingItemsView = "grid";
         }
     } catch {}
+
+    try {
+        const anchor = decodeURIComponent(window.location.hash.slice(1));
+        if (anchor === "registry" || anchor.startsWith("item-")) {
+            const scrollToAnchor = () => {
+                const target = document.getElementById(anchor) ||
+                    document.getElementById("registry");
+                target?.scrollIntoView({ block: "center", behavior: "auto" });
+                window.history.replaceState(
+                    window.history.state,
+                    "",
+                    window.location.pathname + window.location.search,
+                );
+            };
+            if (document.readyState === "complete") scrollToAnchor();
+            else window.addEventListener("load", scrollToAnchor, { once: true });
+        }
+    } catch {}
     </script>
     <div
         class={`wedding-theme wedding-theme--${accentTheme}`}
@@ -128,11 +147,13 @@ const editableList = {
                 )}
             </div>
         </div>
-        {canManage && (
-            <div class="wedding-editor">
+        <div class="wedding-editor">
+            {canManage ? (
                 <WeddingSectionsManager list={editableList} client:only="vue" />
-            </div>
-        )}
+            ) : (
+                <WeddingHeaderActions list={editableList} client:only="vue" />
+            )}
+        </div>
         {heroSections.length > 0 && (
             <div class="wedding-gallery" data-wedding-section>
                 {heroSections.map((section, index) => (
@@ -176,11 +197,7 @@ const editableList = {
                     {itemGroups.map((group) => (
                         <section class="registry-group">
                             <h3 class="registry-group-title">{group.title}</h3>
-                            <div
-                                class="wedding-items"
-                                data-wedding-items
-                                data-view="line"
-                            >
+                            <div class="wedding-items">
                                 {group.items.map((item) => (
                                     <ItemCard
                                         item={item}
@@ -207,9 +224,4 @@ const editableList = {
             </div>
         </footer>
     </div>
-    {canManage && (
-        <div slot="pageActions">
-            <WeddingHeaderActions list={editableList} client:only="vue" />
-        </div>
-    )}
 </AstroLayout>

@@ -14,6 +14,7 @@
 <script setup>
 import ModifyItem from "@/components/dialogs/ModifyItem.vue";
 import GlobalDialogs from "@/components/GlobalDialogs.vue";
+import { reloadAtWeddingAnchor } from "@/utils/weddingItemAnchor";
 
 defineProps({
     inline: {
@@ -26,8 +27,8 @@ defineProps({
     },
 });
 
-const handleNewItem = () => {
-    window.location.reload();
+const handleNewItem = ({ item }) => {
+    reloadAtWeddingAnchor(item?.id);
 };
 </script>
 

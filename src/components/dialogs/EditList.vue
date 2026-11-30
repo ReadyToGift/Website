@@ -17,6 +17,15 @@
             </v-btn>
             <v-btn
                 v-bind="activatorProps"
+                :prepend-icon="mdiPencil"
+                rounded="0"
+                variant="text"
+                v-else-if="compact"
+            >
+                Edit list
+            </v-btn>
+            <v-btn
+                v-bind="activatorProps"
                 :icon="mdiPencil"
                 title="Edit List"
                 v-else

@@ -147,7 +147,9 @@ header.wedding-page .brand {
 }
 
 .wedding-editor {
+    display: flex;
     grid-column: content;
+    justify-content: center;
     margin-bottom: 2rem;
     min-height: 4.5rem;
     min-width: 0;
@@ -216,14 +218,16 @@ header.wedding-page .brand {
     margin: 0;
 }
 
-.wedding-items-header::after {
-    background: var(--wedding-accent-light);
-    bottom: -1.35rem;
-    content: "";
-    height: 1px;
-    left: 0;
-    position: absolute;
-    width: 3.4rem;
+@media screen and (min-width: 769px) {
+    .wedding-items-header::after {
+        background: var(--wedding-accent-light);
+        bottom: -1.35rem;
+        content: "";
+        height: 1px;
+        left: 0;
+        position: absolute;
+        width: 3.4rem;
+    }
 }
 
 .items-controls {
@@ -251,11 +255,20 @@ header.wedding-page .brand {
     margin: 1.5rem 0 3.5rem;
 }
 
-.wedding-items[data-view="grid"],
-html[data-wedding-items-view="grid"] .wedding-items {
+html[data-wedding-items-view="grid"] .registry-groups {
     align-items: start;
     display: grid;
+    gap: 1.75rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+html[data-wedding-items-view="grid"] .registry-group,
+html[data-wedding-items-view="grid"] .wedding-items {
+    display: contents;
+}
+
+html[data-wedding-items-view="grid"] .registry-group-title {
+    display: none;
 }
 
 .wedding-items-header .items-controls {
@@ -268,8 +281,8 @@ html[data-wedding-items-view="grid"] .wedding-items {
 }
 
 .wedding-items-header .view-toggle-slot {
-    flex: 0 0 5.75rem;
-    height: 2.75rem;
+    flex: 0 0 auto;
+    height: 3rem;
 }
 
 .empty-registry {
@@ -358,12 +371,14 @@ html[data-wedding-items-view="grid"] .wedding-items {
 @media (max-width: 520px) {
     .wedding-items-header {
         align-items: flex-start;
+        flex-wrap: wrap;
         gap: 1rem;
     }
 
     .items-controls {
         flex-wrap: wrap;
-        justify-content: flex-end;
+        justify-content: flex-start;
+        width: 100%;
     }
 
     .wedding-footer-inner {

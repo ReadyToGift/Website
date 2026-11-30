@@ -1,37 +1,46 @@
 <template>
-    <div class="view-toggle">
-        <button
-            type="button"
-            :class="{ active: mode === 'line' }"
+    <v-btn-group
+        class="view-toggle"
+        role="group"
+        aria-label="Registry layout"
+        border
+        divided
+        rounded="0"
+        variant="text"
+    >
+        <v-btn
+            :class="{ 'is-selected': mode === 'line' }"
             :aria-pressed="mode === 'line'"
-            aria-label="Show items in a list"
+            aria-label="List view"
+            :prepend-icon="mdiViewList"
+            rounded="0"
             @click="mode = 'line'"
         >
-            <span aria-hidden="true">☰</span>
-        </button>
-        <button
-            type="button"
-            :class="{ active: mode === 'grid' }"
+            List
+        </v-btn>
+        <v-btn
+            :class="{ 'is-selected': mode === 'grid' }"
             :aria-pressed="mode === 'grid'"
-            aria-label="Show items in a grid"
+            aria-label="Grid view"
+            :prepend-icon="mdiViewGrid"
+            rounded="0"
             @click="mode = 'grid'"
         >
-            <span aria-hidden="true">▦</span>
-        </button>
-    </div>
+            Grid
+        </v-btn>
+    </v-btn-group>
 </template>
 
 <script setup>
+import { mdiViewGrid, mdiViewList } from "@mdi/js";
 import { onMounted, ref, watch } from "vue";
+import { VBtn, VBtnGroup } from "vuetify/components";
 
 const storageKey = "wedding-items-view";
 const mode = ref("line");
 
 const applyMode = (value) => {
     document.documentElement.dataset.weddingItemsView = value;
-    document.querySelectorAll("[data-wedding-items]").forEach((element) => {
-        element.setAttribute("data-view", value);
-    });
 };
 
 onMounted(() => {
@@ -53,28 +62,31 @@ watch(mode, (value) => {
 
 <style scoped>
 .view-toggle {
-    align-items: center;
-    display: flex;
-    gap: 0.25rem;
+    background: var(--wedding-paper, #fff);
+    border-color: var(--wedding-accent, #083c62);
+    box-shadow: none;
 }
 
-button {
-    align-items: center;
-    background: transparent;
-    border: 1px solid var(--wedding-button, #9bcbed);
-    border-radius: 0.3rem;
-    color: inherit;
-    cursor: pointer;
-    display: inline-flex;
-    font-size: 1.1rem;
-    height: 2.75rem;
-    justify-content: center;
-    width: 2.75rem;
-}
-
-button.active {
-    background: var(--wedding-button, #9bcbed);
-    border-color: var(--wedding-button, #9bcbed);
+.view-toggle :deep(.v-btn) {
     color: var(--wedding-accent, #083c62);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.95rem;
+    min-width: 5.5rem;
+    padding-inline: 0.75rem;
+    text-transform: none;
+}
+
+.view-toggle :deep(.v-btn.is-selected) {
+    background: var(--wedding-accent, #083c62);
+    color: #fff;
+}
+
+.view-toggle :deep(.v-btn:not(.is-selected):hover) {
+    background: var(--wedding-accent-light, #e1eef7);
+}
+
+.view-toggle :deep(.v-btn:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
 }
 </style>

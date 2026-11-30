@@ -9,6 +9,7 @@
                 <v-btn
                     v-bind="activatorProps"
                     :icon="mdiPencil"
+                    aria-label="Edit item"
                     base-color="primary"
                     :variant="variant"
                 />

@@ -1,24 +1,16 @@
 <template>
-    <v-menu location="bottom end" :close-on-content-click="false">
-        <template #activator="{ props: activatorProps }">
-            <v-btn
-                v-bind="activatorProps"
-                aria-label="Wedding list actions"
-                :icon="mdiDotsVertical"
-            />
-        </template>
-
-        <div class="wedding-header-actions-menu">
-            <EditList :list="list" compact @updateList="handleUpdate" />
-            <DeleteList :list="list" compact />
-            <v-btn
-                :icon="mdiShare"
-                title="Share List"
-                variant="tonal"
-                @click="copyListURL"
-            />
-        </div>
-    </v-menu>
+    <EditList v-if="canManage" :list="list" compact @updateList="handleUpdate" />
+    <v-btn
+        class="wedding-share-button"
+        :class="{ 'is-standalone': !canManage }"
+        :prepend-icon="mdiShare"
+        rounded="0"
+        variant="text"
+        @click="copyListURL"
+    >
+        Share list
+    </v-btn>
+    <DeleteList v-if="canManage" :list="list" compact />
 
     <v-snackbar
         v-model="shareSnackbarOpen"
@@ -30,13 +22,16 @@
 </template>
 
 <script setup>
-import { mdiDotsVertical, mdiShare } from "@mdi/js";
+import { mdiShare } from "@mdi/js";
 import { ref } from "vue";
-import "vuetify/styles";
 import DeleteList from "@/components/dialogs/DeleteList.vue";
 import EditList from "@/components/dialogs/EditList.vue";
 
 defineProps({
+    canManage: {
+        default: false,
+        type: Boolean,
+    },
     list: {
         required: true,
         type: Object,
@@ -46,18 +41,19 @@ defineProps({
 const shareSnackbarOpen = ref(false);
 
 const copyListURL = async () => {
-    const listURL = window.location.href;
+    const listURL = new URL(window.location.href);
+    listURL.hash = "";
 
     if (navigator.share) {
         try {
-            await navigator.share({ url: listURL });
+            await navigator.share({ url: listURL.href });
             return;
         } catch (error) {
             if (error?.name === "AbortError") return;
         }
     }
 
-    await navigator.clipboard.writeText(listURL);
+    await navigator.clipboard.writeText(listURL.href);
     shareSnackbarOpen.value = true;
 };
 
@@ -73,13 +69,17 @@ const handleUpdate = ({ list: updatedList }) => {
 </script>
 
 <style scoped>
-.wedding-header-actions-menu {
-    align-items: center;
-    background: rgb(var(--v-theme-surface));
-    border-radius: 0.75rem;
-    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.2);
-    display: flex;
-    gap: 0.5rem;
-    padding: 0.5rem;
+.wedding-share-button.is-standalone {
+    background: var(--wedding-paper, #fff);
+    border: 1px solid var(--wedding-accent, #083c62);
+    color: var(--wedding-accent, #083c62);
+    font-size: 0.95rem;
+    letter-spacing: normal;
+    min-height: 3rem;
+    text-transform: none;
+}
+.wedding-share-button.is-standalone:hover,
+.wedding-share-button.is-standalone:focus-visible {
+    background: var(--wedding-accent-light, #e1eef7);
 }
 </style>

@@ -1,47 +1,69 @@
 <template>
     <div class="wedding-item-actions">
-        <FulfillItem
-            v-if="showFulfillment"
-            :item="item"
-            :instant="wishlistOwner && list.spoilSurprises"
-            variant="outlined"
-            @fulfillItem="reload"
-            @unfulfillItem="reload"
-        />
-        <v-btn
-            v-if="websiteUrl"
-            :href="websiteUrl"
-            :prepend-icon="mdiOpenInNew"
-            target="_blank"
-            variant="outlined"
+        <v-btn-group
+            v-if="showFulfillment || websiteUrl"
+            class="item-primary-actions"
+            role="group"
+            aria-label="Gift actions"
+            border
+            divided
+            rounded="0"
+            variant="text"
         >
-            Open Website
-        </v-btn>
-        <ModifyItem
+            <FulfillItem
+                v-if="showFulfillment"
+                :item="item"
+                :instant="wishlistOwner && list.spoilSurprises"
+                variant="text"
+                @fulfillItem="reloadItem"
+                @unfulfillItem="reloadItem"
+            />
+            <v-btn
+                v-if="websiteUrl"
+                :href="websiteUrl"
+                :prepend-icon="mdiOpenInNew"
+                target="_blank"
+                variant="text"
+            >
+                Open website
+            </v-btn>
+        </v-btn-group>
+        <v-btn-group
             v-if="wishlistOwner && !item.communityList"
-            :currency="currency"
-            :item="item"
-            :list="list"
-            variant="outlined"
-            :wishlist-owner="wishlistOwner"
-            :wedding-list="true"
-            @editItem="reload"
-        />
-        <DeleteItem
-            v-if="wishlistOwner && !item.communityList"
-            :item="item"
-            variant="outlined"
-            @removeItem="reload"
-        />
+            class="item-manage-actions"
+            role="group"
+            aria-label="Manage gift"
+            border
+            divided
+            rounded="0"
+            variant="text"
+        >
+            <ModifyItem
+                :currency="currency"
+                :item="item"
+                :list="list"
+                variant="text"
+                :wishlist-owner="wishlistOwner"
+                :wedding-list="true"
+                @editItem="reloadItem"
+            />
+            <DeleteItem
+                :item="item"
+                variant="text"
+                @removeItem="reloadRegistry"
+            />
+        </v-btn-group>
     </div>
 </template>
 
 <script setup>
 import { mdiOpenInNew } from "@mdi/js";
 import { computed } from "vue";
+import { VBtn, VBtnGroup } from "vuetify/components";
 import DeleteItem from "@/components/dialogs/DeleteItem.vue";
 import FulfillItem from "@/components/dialogs/FulfillItem.vue";
 import ModifyItem from "@/components/dialogs/ModifyItem.vue";
+import { reloadAtWeddingAnchor } from "@/utils/weddingItemAnchor";
 
 const props = defineProps({
     currency: {
@@ -77,7 +99,8 @@ const websiteUrl = computed(() => {
     }
 });
 
-const reload = () => window.location.reload();
+const reloadItem = () => reloadAtWeddingAnchor(props.item.id);
+const reloadRegistry = () => reloadAtWeddingAnchor();
 </script>
 
 <style scoped>
@@ -89,28 +112,29 @@ const reload = () => window.location.reload();
     justify-content: flex-end;
 }
 
+.wedding-item-actions :deep(.v-btn-group) {
+    background: var(--wedding-paper, #fff);
+    border-color: var(--wedding-accent, #083c62);
+    box-shadow: none;
+    color: var(--wedding-accent, #083c62);
+}
+
 .wedding-item-actions :deep(.v-btn) {
-    background: var(--wedding-button, #9bcbed);
-    border: 0;
-    border-radius: 0.3rem;
-    color: #101820;
     font-family: Georgia, "Times New Roman", serif !important;
-    font-size: 1.2rem;
-    min-height: 3.25rem;
+    font-size: 0.95rem;
+    letter-spacing: normal;
+    padding-inline: 0.75rem;
     text-transform: none;
 }
 
-.wedding-item-actions :deep(.v-btn:first-child) {
-    min-width: 10rem;
+.wedding-item-actions :deep(.v-btn:hover),
+.wedding-item-actions :deep(.v-btn:focus-visible) {
+    background: var(--wedding-accent-light, #e1eef7);
 }
 
 @media (max-width: 768px) {
     .wedding-item-actions {
-        justify-content: stretch;
-    }
-
-    .wedding-item-actions :deep(.v-btn) {
-        flex: 1 1 auto;
+        justify-content: flex-start;
     }
 }
 </style>

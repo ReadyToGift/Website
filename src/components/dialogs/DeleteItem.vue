@@ -8,6 +8,7 @@
                 v-bind="activatorProps"
                 color="error"
                 :icon="mdiDelete"
+                aria-label="Delete item"
                 :variant="variant"
             />
         </template>

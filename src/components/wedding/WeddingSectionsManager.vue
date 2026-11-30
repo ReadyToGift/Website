@@ -5,12 +5,17 @@
             :saving="saving"
             :save-error="saveError"
             @save="saveSections"
-        />
+        >
+            <template #management-actions>
+                <WeddingHeaderActions :list="list" can-manage />
+            </template>
+        </WeddingSectionsEditor>
     </div>
 </template>
 
 <script setup>
 import { ref } from "vue";
+import WeddingHeaderActions from "@/components/wedding/WeddingHeaderActions.vue";
 import WeddingSectionsEditor from "@/components/wedding/WeddingSectionsEditor.vue";
 import { handleFetch } from "@/utils/handleFetch";
 

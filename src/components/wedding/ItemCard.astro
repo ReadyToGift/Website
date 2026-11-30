@@ -43,6 +43,7 @@ const listForClient = {
 ---
 
 <article
+    id={`item-${item.id}`}
     class:list-item-fulfilled={showFulfillment && Boolean(item.fulfillment)}
     class:list-item-no-image={!imageUrl}
     class="wedding-item-card"
@@ -185,19 +186,16 @@ const listForClient = {
     text-transform: capitalize;
 }
 
-:global(.wedding-items[data-view="grid"]) .wedding-item-card,
 :global(html[data-wedding-items-view="grid"] .wedding-items)
     .wedding-item-card {
     grid-template-columns: 1fr;
 }
 
-:global(.wedding-items[data-view="grid"]) .item-image,
 :global(html[data-wedding-items-view="grid"] .wedding-items) .item-image {
     height: 16rem;
     min-height: 0;
 }
 
-:global(.wedding-items[data-view="grid"]) .item-bottom,
 :global(html[data-wedding-items-view="grid"] .wedding-items) .item-bottom {
     align-items: stretch;
     flex-direction: column;
