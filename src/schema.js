@@ -39,7 +39,29 @@ export const lists = sqliteTable("lists", {
     registryTitle: text("registryTitle"),
     weddingSections: text("weddingSections", { mode: "json" }),
     weddingConfigVersion: integer("weddingConfigVersion").default(1),
+    publicExpiry: integer("publicExpiry", { mode: "timestamp" }),
 });
+
+export const weddingListPurchases = sqliteTable(
+    "wedding_list_purchases",
+    {
+        orderId: text("order_id").primaryKey(),
+        listId: text("list_id").references(() => lists.id, {
+            onDelete: "set null",
+        }),
+        customerId: text("customer_id").notNull(),
+        paidAt: integer("paid_at", { mode: "timestamp" }).notNull(),
+        startsAt: integer("starts_at", { mode: "timestamp" }).notNull(),
+        expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+        refundedAt: integer("refunded_at", { mode: "timestamp" }),
+    },
+    (table) => [
+        index("wedding_purchases_list_expiry").on(
+            table.listId,
+            table.expiresAt,
+        ),
+    ],
+);
 
 export const items = sqliteTable("items", {
     id: text("id")
@@ -128,7 +150,18 @@ export const listRelations = relations(lists, ({ many, one }) => ({
         references: [user.id],
     }),
     items: many(items, { relationName: "list" }),
+    weddingPurchases: many(weddingListPurchases),
 }));
+
+export const weddingListPurchaseRelations = relations(
+    weddingListPurchases,
+    ({ one }) => ({
+        list: one(lists, {
+            fields: [weddingListPurchases.listId],
+            references: [lists.id],
+        }),
+    }),
+);
 
 export const itemRelations = relations(items, ({ one }) => ({
     list: one(lists, {
