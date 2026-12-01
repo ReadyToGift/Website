@@ -13,14 +13,13 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN corepack install
 
 FROM --platform=linux/amd64 base AS build-deps
-RUN --mount=type=cache,id=pnpm-node26,target=/pnpm/store pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 FROM --platform=linux/amd64 build-deps AS build
 ARG DOMAIN
 ARG ALLOWED_DOMAINS
 COPY . .
-RUN --mount=type=cache,id=pnpm-node26,target=/pnpm/store \
-	DOMAIN="$DOMAIN" ALLOWED_DOMAINS="$ALLOWED_DOMAINS" pnpm build \
+RUN DOMAIN="$DOMAIN" ALLOWED_DOMAINS="$ALLOWED_DOMAINS" pnpm build \
 	&& pnpm deploy --filter . --prod /app/prod
 
 FROM --platform=linux/amd64 gcr.io/distroless/nodejs26-debian13@sha256:13e3ac17e2911d238622fea7808a7a161ba6b33a41e542ded6e399387e1dbc84 AS runtime
