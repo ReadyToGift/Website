@@ -80,7 +80,9 @@
                             @removeItem="removeItem(item.id)"
                             @editItem="editItem($event)"
                             @fulfillItem="fulfillItem($event)"
+                            @contributeItem="contributeItem($event)"
                             @unfulfillItem="unfulfillItem($event)"
+                            @removeContribution="removeContribution($event)"
                         />
                     </div>
                 </div>
@@ -522,6 +524,72 @@ export default {
                     behavior: "smooth",
                     block: "center",
                 });
+            });
+        },
+        contributeItem(data) {
+            this.list.items = this.list.items.map((item) =>
+                item.id === data.itemId
+                    ? {
+                          ...item,
+                          contributionTotal: data.contributionTotal,
+                          contributionCount: data.contributionCount,
+                          contributions: [
+                              ...(item.contributions || []),
+                              data.contribution,
+                          ],
+                      }
+                    : item,
+            );
+        },
+        async removeContribution({ itemId, contributionId }) {
+            const confirmation = await this.createDialog({
+                actions: [
+                    { action: "close", text: "Cancel" },
+                    { action: "close", color: "error", text: "Remove" },
+                ],
+                async: true,
+                text: "Remove this contribution? The total will be updated for everyone.",
+                title: "Remove contribution?",
+                variant: "warning",
+            });
+            if (confirmation.action !== "Remove") return;
+
+            const [, error] = await handleFetch(
+                "/api/content/item/fulfillment",
+                {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ fulfillmentId: contributionId }),
+                },
+            );
+            if (error) {
+                this.createDialog({
+                    actions: [
+                        { action: "close", color: "primary", text: "Okay" },
+                    ],
+                    text:
+                        error.message ||
+                        "Unable to remove this contribution.",
+                    title: "Could not remove contribution",
+                    variant: "warning",
+                });
+                return;
+            }
+
+            this.list.items = this.list.items.map((item) => {
+                if (item.id !== itemId) return item;
+                const contributions = (item.contributions || []).filter(
+                    (contribution) => contribution.id !== contributionId,
+                );
+                return {
+                    ...item,
+                    contributions,
+                    contributionCount: contributions.length,
+                    contributionTotal: contributions.reduce(
+                        (total, contribution) => total + contribution.amount,
+                        0,
+                    ),
+                };
             });
         },
         async createAvoidSpoilersDialog(list) {

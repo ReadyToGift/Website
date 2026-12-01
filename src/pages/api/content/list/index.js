@@ -81,6 +81,8 @@ export const GET = async (context) => {
         }
 
         const list = listRows[0];
+        const revealContributions =
+            list.author !== user?.id || list.spoilSurprises;
 
         if (list.private && list.author !== user?.id) {
             return new Response(JSON.stringify({ message: "Unauthorized" }), {
@@ -131,6 +133,9 @@ export const GET = async (context) => {
                   .from(fulfillments)
                   .where(inArray(fulfillments.item, itemIDs))
             : [];
+        const contributionRows = fulfillmentRows.filter(
+            (fulfillment) => fulfillment.amount != null,
+        );
 
         list.items = listItems
             .sort((a, b) => {
@@ -145,8 +150,42 @@ export const GET = async (context) => {
                     ...formatItem(item),
                     fulfillment:
                         fulfillmentRows.find(
-                            (fulfillment) => fulfillment.item === item.id,
+                            (fulfillment) =>
+                                fulfillment.item === item.id &&
+                                fulfillment.amount == null,
                         ) || null,
+                    contributions:
+                        revealContributions && item.allowContributions
+                            ? contributionRows
+                                  .filter(
+                                      (contribution) =>
+                                          contribution.item === item.id,
+                                  )
+                                  .map(({ id, name, amount, createdAt }) => ({
+                                      id,
+                                      name,
+                                      amount,
+                                      createdAt,
+                                  }))
+                            : [],
+                    contributionTotal: revealContributions
+                        ? contributionRows
+                              .filter(
+                                  (contribution) =>
+                                      contribution.item === item.id,
+                              )
+                              .reduce(
+                                  (total, contribution) =>
+                                      total + contribution.amount,
+                                  0,
+                              )
+                        : 0,
+                    contributionCount: revealContributions
+                        ? contributionRows.filter(
+                              (contribution) =>
+                                  contribution.item === item.id,
+                          ).length
+                        : 0,
                 };
             });
 
@@ -154,7 +193,10 @@ export const GET = async (context) => {
             JSON.stringify({
                 list,
                 loadedAsAuthor: list.author === user?.id,
-                fulfillments: fulfillmentRows,
+                fulfillments: fulfillmentRows.filter(
+                    (fulfillment) =>
+                        fulfillment.amount == null || revealContributions,
+                ),
                 communityItems: communityItems.map(formatItem),
             }),
             {

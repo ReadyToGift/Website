@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { isNull, relations } from "drizzle-orm";
 import {
     index,
     integer,
@@ -75,6 +75,9 @@ export const items = sqliteTable("items", {
     imageID: text("imageID"),
     priority: text("priority"),
     displayPrice: integer("displayPrice", { mode: "boolean" }).default(1),
+    allowContributions: integer("allowContributions", { mode: "boolean" })
+        .notNull()
+        .default(0),
     list: text("list").references(() => lists.id, { onDelete: "cascade" }),
     communityList: text("communityList").references(() => lists.id, {
         onDelete: "cascade",
@@ -102,8 +105,14 @@ export const fulfillments = sqliteTable(
             .$onUpdate(() => new Date()),
         item: text("item").references(() => items.id, { onDelete: "set null" }),
         name: text("name").notNull(),
+        amount: real("amount"),
     },
-    (table) => [uniqueIndex("fulfillments_item_unique").on(table.item)],
+    (table) => [
+        index("fulfillments_item_idx").on(table.item),
+        uniqueIndex("fulfillments_item_full_unique")
+            .on(table.item)
+            .where(isNull(table.amount)),
+    ],
 );
 
 export const autofills = sqliteTable("autofills", {
@@ -163,16 +172,13 @@ export const weddingListPurchaseRelations = relations(
     }),
 );
 
-export const itemRelations = relations(items, ({ one }) => ({
+export const itemRelations = relations(items, ({ many, one }) => ({
     list: one(lists, {
         fields: [items.list],
         references: [lists.id],
         relationName: "list",
     }),
-    fulfillment: one(fulfillments, {
-        fields: [items.id],
-        references: [fulfillments.item],
-    }),
+    fulfillments: many(fulfillments),
     communityList: one(lists, {
         fields: [items.communityList],
         references: [lists.id],

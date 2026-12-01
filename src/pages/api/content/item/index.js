@@ -115,6 +115,7 @@ export const POST = async (context) => {
             contributorId,
             description,
             displayPrice,
+            allowContributions = false,
             image,
             imageID,
             list: listId,
@@ -137,7 +138,8 @@ export const POST = async (context) => {
             !cleanTitle ||
             cleanTitle.length > MAX_TEXT_LENGTHS.title ||
             (cleanDescription === null && description != null) ||
-            (cleanUrl && !isSafeHttpUrl(cleanUrl))
+            (cleanUrl && !isSafeHttpUrl(cleanUrl)) ||
+            typeof allowContributions !== "boolean"
         )
             return json({ message: "Invalid item data" }, 400);
 
@@ -184,6 +186,8 @@ export const POST = async (context) => {
                     contributor: contributorId || null,
                     description: cleanDescription || null,
                     displayPrice: Boolean(displayPrice),
+                    allowContributions:
+                        !communityItem && allowContributions,
                     image:
                         image && isSafeHttpUrl(image)
                             ? sanitizeText(image, MAX_TEXT_LENGTHS.url)
@@ -319,6 +323,7 @@ export const PUT = async (context) => {
         }
 
         const allowedFields = [
+            "allowContributions",
             "description",
             "displayPrice",
             "image",
@@ -333,6 +338,12 @@ export const PUT = async (context) => {
                 .filter((field) => field in updateData)
                 .map((field) => [field, updateData[field]]),
         );
+        if (
+            "allowContributions" in changes &&
+            typeof changes.allowContributions !== "boolean"
+        ) {
+            return json({ message: "Invalid contribution setting" }, 400);
+        }
         for (const field of ["title", "description", "url", "image"]) {
             if (!(field in changes)) continue;
             const limit =
