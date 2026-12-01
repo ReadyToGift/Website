@@ -5,7 +5,6 @@ import { readFile } from "node:fs/promises";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { createPolar } from "@polar-sh/sdk/2026-10";
-import mjml2html from "mjml";
 import { Plunk } from "plunk-node-sdk";
 
 const PAGE_SIZE = 100;
@@ -17,7 +16,7 @@ const siteUrl =
     "https://readyto.gift";
 const templatePath = fileURLToPath(
     new URL(
-        "../src/utils/email/templates/email-template.mjml",
+        "../src/utils/email/templates/email-template.html",
         import.meta.url,
     ),
 );
@@ -117,8 +116,7 @@ const createEmail = async ({ name, email, proCode }) => {
     const proOffer = proCode
         ? `<p>As a thank you for being part of Readyto.gift's early days and for sharing your feedback, use code <strong>${escapeHtml(proCode)}</strong> for free Readyto.gift Pro, valid for a lifetime. This ensures you can continue using Readyto.gift as you have been. Thanks!</p>`
         : "";
-    let footer =
-        `This is an important account migration notice. If you have any problems, please contact our staff at <a href="${supportMailto}">support@readyto.gift</a>.`;
+    let footer = `This is an important account migration notice. If you have any problems, please contact our staff at <a href="${supportMailto}">support@readyto.gift</a>.`;
     if (proCode)
         footer +=
             " Use your Pro code for free access. This code is a one-time discount of 100%, renewing indefinitely.";
@@ -139,11 +137,7 @@ const createEmail = async ({ name, email, proCode }) => {
             "Readyto.gift has migrated its account system. Please reset your password before signing in.",
         );
 
-    const { html, errors = [] } = await mjml2html(populatedTemplate);
-    if (errors.length) {
-        throw new Error(`Email template failed: ${JSON.stringify(errors)}`);
-    }
-    return html;
+    return populatedTemplate;
 };
 
 const main = async () => {
