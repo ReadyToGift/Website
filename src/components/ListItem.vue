@@ -18,10 +18,63 @@
                         (!wishlistOwner || list.spoilSurprises)
                     "
                     :item="item"
-                    :instant="wishlistOwner && list.spoilSurprises"
+                    :currency="currency"
+                    :instant="
+                        wishlistOwner &&
+                        list.spoilSurprises &&
+                        !!item.fulfillment
+                    "
                     @fulfillItem="$emit('fulfillItem', $event)"
+                    @contributeItem="$emit('contributeItem', $event)"
                     @unfulfillItem="$emit('unfulfillItem', item.id)"
                 />
+                <v-menu
+                    v-if="
+                        item.allowContributions &&
+                        item.contributions?.length &&
+                        (!wishlistOwner || list.spoilSurprises)
+                    "
+                >
+                    <template #activator="{ props }">
+                        <v-btn
+                            v-bind="props"
+                            :icon="mdiChevronDown"
+                            variant="outlined"
+                            size="small"
+                            :aria-label="`Show contributions for ${item.title}`"
+                        />
+                    </template>
+                    <v-list density="compact">
+                        <v-list-item
+                            v-for="contribution in sortedContributions"
+                            :key="contribution.id"
+                            :title="`${contribution.name}: ${currencyFormatter(currency).format(contribution.amount)}`"
+                            :subtitle="formatContributionDate(contribution.createdAt)"
+                        >
+                            <template #prepend>
+                                <v-avatar
+                                    :image="getAvatar(contribution.name)"
+                                    size="34"
+                                    class="contribution-avatar"
+                                />
+                            </template>
+                            <template #append>
+                                <v-btn
+                                    :icon="mdiClose"
+                                    variant="text"
+                                    size="small"
+                                    :aria-label="`Remove contribution from ${contribution.name}`"
+                                    @click.stop="
+                                        $emit('removeContribution', {
+                                            itemId: item.id,
+                                            contributionId: contribution.id,
+                                        })
+                                    "
+                                />
+                            </template>
+                        </v-list-item>
+                    </v-list>
+                </v-menu>
                 <template v-if="websiteUrl">
                     <v-btn
                         :append-icon="mdiOpenInNew"
@@ -114,78 +167,139 @@
             v-if="
                 item.fulfillment ||
                 item.price ||
+                item.allowContributions ||
                 item.priority !== 'none' ||
                 websiteUrl ||
                 item.communityList
             "
         >
-            <div class="item-footer">
-                <div class="chips">
+            <div class="item-actions">
+                <div class="item-footer">
+                    <div class="chips">
+                        <v-chip
+                            :prepend-icon="mdiGift"
+                            v-if="
+                                item.fulfillment?.name &&
+                                (!wishlistOwner || list.spoilSurprises)
+                            "
+                            color="primary"
+                            variant="elevated"
+                            rounded
+                        >
+                            <span>
+                                Fulfilled by {{ item.fulfillment.name }}
+                            </span>
+                        </v-chip>
+                        <v-chip
+                            v-if="
+                                (item.price && item.displayPrice) ||
+                                (item.contributionCount &&
+                                    (!wishlistOwner || list.spoilSurprises))
+                            "
+                            color="primary"
+                            variant="elevated"
+                            rounded
+                        >
+                            <template v-if="item.contributionCount">
+                                {{
+                                    currencyFormatter(currency).format(
+                                        item.contributionTotal || 0,
+                                    )
+                                }}<template
+                                    v-if="item.price > 0 && item.displayPrice"
+                                >/{{
+                                    currencyFormatter(currency).format(
+                                        item.price,
+                                    )
+                                }} contributed</template>
+                                <template v-else> contributed</template>
+                            </template>
+                            <template v-else>
+                                {{
+                                    currencyFormatter(currency).format(
+                                        item.price,
+                                    )
+                                }}
+                            </template>
+                        </v-chip>
+                        <v-chip
+                            v-if="item.priority !== 'none' && item.priority"
+                            :prepend-icon="convertPriority(item.priority).icon"
+                            color="primary"
+                            variant="elevated"
+                            rounded
+                        >
+                            {{ convertPriority(item.priority).text }}
+                        </v-chip>
+                        <v-chip
+                            :prepend-icon="mdiWeb"
+                            v-if="websiteUrl"
+                            :href="websiteUrl"
+                            target="_blank"
+                            rounded
+                        >
+                            {{ websiteHostname }}
+                        </v-chip>
+                    </div>
                     <v-chip
-                        :prepend-icon="mdiGift"
-                        v-if="
-                            item.fulfillment?.name &&
-                            (!wishlistOwner || list.spoilSurprises)
-                        "
+                        :prepend-avatar="`/api/avatar/${item.contributorId}`"
+                        variant="tonal"
                         color="primary"
-                        variant="elevated"
                         rounded
+                        v-if="item.communityList"
                     >
-                        <span> Fulfilled by {{ item.fulfillment.name }} </span>
-                    </v-chip>
-                    <v-chip
-                        v-if="item.price && item.displayPrice"
-                        color="primary"
-                        variant="elevated"
-                        rounded
-                    >
-                        <span>{{
-                            currencyFormatter(this.currency).format(item.price)
-                        }}</span>
-                    </v-chip>
-                    <v-chip
-                        v-if="item.priority !== 'none' && item.priority"
-                        :prepend-icon="convertPriority(item.priority).icon"
-                        color="primary"
-                        variant="elevated"
-                        rounded
-                    >
-                        {{ convertPriority(item.priority).text }}
-                    </v-chip>
-                    <v-chip
-                        :prepend-icon="mdiWeb"
-                        v-if="websiteUrl"
-                        :href="websiteUrl"
-                        target="_blank"
-                        rounded
-                    >
-                        {{ websiteHostname }}
+                        <template v-if="user && item.contributorId === user.id">
+                            You contributed this item
+                        </template>
+                        <template v-else>
+                            Gifted by {{ item.contributorName }}
+                        </template>
                     </v-chip>
                 </div>
-                <v-chip
-                    :prepend-avatar="`/api/avatar/${item.contributorId}`"
-                    variant="tonal"
-                    color="primary"
-                    rounded
-                    v-if="item.communityList"
+                <div
+                    v-if="
+                        item.allowContributions &&
+                        item.price > 0 &&
+                        (!wishlistOwner || list.spoilSurprises)
+                    "
+                    class="contribution-progress"
+                    :aria-label="contributionProgressLabel"
                 >
-                    <template v-if="user && item.contributorId === user.id">
-                        You contributed this item
-                    </template>
-                    <template v-else>
-                        Gifted by {{ item.contributorName }}
-                    </template>
-                </v-chip>
+                    <v-progress-linear
+                        :model-value="contributionProgress"
+                        :color="isOverfunded ? 'success' : 'primary'"
+                        height="6"
+                        rounded
+                    />
+                    <span>{{ contributionProgressLabel }}</span>
+                </div>
             </div>
         </template>
     </v-card>
 </template>
 
 <script>
-import { mdiGift, mdiOpenInNew, mdiWeb } from "@mdi/js";
+import {
+    mdiChevronDown,
+    mdiClose,
+    mdiGift,
+    mdiOpenInNew,
+    mdiWeb,
+} from "@mdi/js";
 import { useStore } from "@nanostores/vue";
 import VueMarkdown from "vue-markdown-render";
-import { VBtn, VBtnGroup, VCard, VChip, VImg } from "vuetify/components";
+import {
+    VBtn,
+    VBtnGroup,
+    VAvatar,
+    VCard,
+    VChip,
+    VImg,
+    VList,
+    VListItem,
+    VMenu,
+    VProgressLinear,
+} from "vuetify/components";
 import DeleteItem from "@/components/dialogs/DeleteItem.vue";
 import FulfillItem from "@/components/dialogs/FulfillItem.vue";
 import MoveItem from "@/components/dialogs/MoveItem.vue";
@@ -231,14 +345,21 @@ export default {
         VBtn,
         VCard,
         VBtnGroup,
+        VAvatar,
         VChip,
         VImg,
+        VList,
+        VListItem,
+        VMenu,
+        VProgressLinear,
     },
     data() {
         return {
             config: useStore(configStore),
             convertPriority,
             currencyFormatter,
+            mdiChevronDown,
+            mdiClose,
             mdiGift,
             mdiOpenInNew,
             mdiWeb,
@@ -247,6 +368,30 @@ export default {
         };
     },
     computed: {
+        contributionProgress() {
+            if (!this.item.price || this.item.price <= 0) return 0;
+            return Math.min(
+                100,
+                ((this.item.contributionTotal || 0) / this.item.price) * 100,
+            );
+        },
+        isOverfunded() {
+            return (this.item.contributionTotal || 0) > (this.item.price || 0);
+        },
+        contributionProgressLabel() {
+            if (this.isOverfunded) {
+                const surplus =
+                    this.item.contributionTotal - this.item.price;
+                const amount = currencyFormatter(this.currency).format(surplus);
+                return `${amount} over target`;
+            }
+            return `${Math.round(this.contributionProgress)}%`;
+        },
+        sortedContributions() {
+            return [...(this.item.contributions || [])].sort(
+                (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+            );
+        },
         imageURL() {
             return getItemImageUrl(this.item, this.config.imageBaseUrl);
         },
@@ -255,6 +400,18 @@ export default {
         },
         websiteHostname() {
             return getWebsiteHostname(this.item.url);
+        },
+    },
+    methods: {
+        getAvatar(name) {
+            const query = new URLSearchParams({ name: name || "" });
+            return `/api/avatar/contribution?${query.toString()}`;
+        },
+        formatContributionDate(value) {
+            if (!value) return "";
+            return new Intl.DateTimeFormat(undefined, {
+                dateStyle: "medium",
+            }).format(new Date(value));
         },
     },
 };
@@ -311,6 +468,37 @@ export default {
         }
     }
 
+
+    .item-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    .contribution-progress {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+
+        :deep(.v-progress-linear) {
+            flex: 1;
+            min-width: 0;
+            border-radius: 999px;
+        }
+
+        span {
+            min-width: 2.5rem;
+            color: rgba(var(--v-theme-on-surface), 0.7);
+            font-size: 0.75rem;
+            text-align: end;
+        }
+    }
+
+    .contribution-avatar {
+        flex: none;
+    }
 
     .item-footer {
         display: flex;

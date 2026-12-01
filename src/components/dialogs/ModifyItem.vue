@@ -199,6 +199,7 @@ export default {
             modifiedItem: {
                 description: "",
                 displayPrice: true,
+                allowContributions: false,
                 image: null,
                 imageFile: null,
                 imageID: null,
@@ -229,6 +230,7 @@ export default {
                     this.modifiedItem = {
                         description: this.item.description,
                         displayPrice: this.item.displayPrice,
+                        allowContributions: this.item.allowContributions,
                         image: this.item.image,
                         imageFile: this.getExistingImageFilePlaceholder(
                             this.item.imageID,
@@ -254,6 +256,7 @@ export default {
                 this.modifiedItem = {
                     description: "",
                     displayPrice: true,
+                    allowContributions: false,
                     image: null,
                     imageFile: null,
                     imageID: null,
@@ -527,6 +530,9 @@ export default {
                     contributorName: this.wishlistOwner ? null : this.user.name,
                     description: this.modifiedItem.description || null,
                     displayPrice: this.modifiedItem.displayPrice,
+                    allowContributions:
+                        this.wishlistOwner &&
+                        this.modifiedItem.allowContributions,
                     image: this.modifiedItem.image || null,
                     imageID: this.modifiedItem.imageID || null,
                     list: this.listId,
@@ -578,6 +584,7 @@ export default {
             this.modifiedItem = {
                 description: "",
                 displayPrice: true,
+                allowContributions: false,
                 image: "",
                 imageID: null,
                 price: 0,
@@ -608,6 +615,7 @@ export default {
                 const itemData = {
                     description: this.modifiedItem.description || null,
                     displayPrice: this.modifiedItem.displayPrice,
+                    allowContributions: this.modifiedItem.allowContributions,
                     image: this.modifiedItem.image || null,
                     imageID: this.modifiedItem.imageID || null,
                     price: parseFloat(this.modifiedItem.price) || 0,

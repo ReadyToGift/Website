@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { fulfillments, items, lists } from "@/schema";
 import { MAX_TEXT_LENGTHS, sanitizeText } from "@/utils/validation";
@@ -15,6 +15,8 @@ const getItem = async (itemId) => {
     const [item] = await db
         .select({
             id: items.id,
+            price: items.price,
+            allowContributions: items.allowContributions,
             communityList: items.communityList,
             listAuthor: lists.author,
             listPrivate: lists.private,
@@ -29,7 +31,7 @@ const getItem = async (itemId) => {
 export const POST = async (context) => {
     try {
         const user = context.locals.user;
-        const { itemId, name } = await context.request.json();
+        const { itemId, name, amount } = await context.request.json();
         if (!itemId || typeof itemId !== "string") {
             return json({ message: "Invalid item ID" }, 400);
         }
@@ -61,11 +63,36 @@ export const POST = async (context) => {
             );
         }
 
-        const [existing] = await db
+        const isContribution = amount != null;
+        if (isContribution && !sanitizeText(name, MAX_TEXT_LENGTHS.fulfillmentName)) {
+            return json({ message: "Enter your name" }, 400);
+        }
+        if (
+            isContribution &&
+            (typeof amount !== "number" ||
+                !Number.isFinite(amount) ||
+                amount <= 0 ||
+                Math.round(amount * 100) !== amount * 100)
+        ) {
+            return json({ message: "Enter a valid contribution amount" }, 400);
+        }
+        if (isContribution && !item.allowContributions) {
+            return json(
+                { message: "Contributions are disabled for this item" },
+                403,
+            );
+        }
+
+        const [existingFulfillment] = await db
             .select({ id: fulfillments.id })
             .from(fulfillments)
-            .where(eq(fulfillments.item, itemId));
-        if (existing) {
+            .where(
+                and(
+                    eq(fulfillments.item, itemId),
+                    isNull(fulfillments.amount),
+                ),
+            );
+        if (existingFulfillment) {
             return json(
                 {
                     message:
@@ -79,16 +106,40 @@ export const POST = async (context) => {
             .insert(fulfillments)
             .values({
                 item: itemId,
-                name: sanitizeText(
-                    name || "",
-                    MAX_TEXT_LENGTHS.fulfillmentName,
-                ),
+                name: sanitizeText(name || "", MAX_TEXT_LENGTHS.fulfillmentName),
+                amount: isContribution ? Math.round(amount * 100) / 100 : null,
             })
             .returning();
+
+        if (isContribution) {
+            const contributionRows = await db
+                .select({ amount: fulfillments.amount })
+                .from(fulfillments)
+                .where(eq(fulfillments.item, itemId));
+            return json({
+                contribution: fulfillment,
+                contributionTotal: contributionRows.reduce(
+                    (total, row) => total + (row.amount || 0),
+                    0,
+                ),
+                contributionCount: contributionRows.filter(
+                    (row) => row.amount != null,
+                ).length,
+            });
+        }
 
         return json({ fulfillment });
     } catch (error) {
         console.error(error);
+        if (error.message?.includes("UNIQUE constraint failed")) {
+            return json(
+                {
+                    message:
+                        "This item was just fulfilled. Please refresh the page.",
+                },
+                409,
+            );
+        }
         return json({ message: "Internal server error" }, 500);
     }
 };
@@ -104,6 +155,7 @@ export const DELETE = async (context) => {
                 .select({
                     id: fulfillments.id,
                     itemId: fulfillments.item,
+                    amount: fulfillments.amount,
                     listAuthor: lists.author,
                     listPrivate: lists.private,
                 })
@@ -116,13 +168,19 @@ export const DELETE = async (context) => {
                 .select({
                     id: fulfillments.id,
                     itemId: fulfillments.item,
+                    amount: fulfillments.amount,
                     listAuthor: lists.author,
                     listPrivate: lists.private,
                 })
                 .from(fulfillments)
                 .leftJoin(items, eq(items.id, fulfillments.item))
                 .leftJoin(lists, eq(lists.id, items.list))
-                .where(eq(fulfillments.item, itemId));
+                .where(
+                    and(
+                        eq(fulfillments.item, itemId),
+                        isNull(fulfillments.amount),
+                    ),
+                );
         }
 
         if (!fulfillment)
@@ -138,7 +196,14 @@ export const DELETE = async (context) => {
             .delete(fulfillments)
             .where(eq(fulfillments.id, fulfillment.id));
 
-        return json({ message: "Item unfulfilled successfully" });
+        return json({
+            message:
+                fulfillment.amount == null
+                    ? "Item unfulfilled successfully"
+                    : "Contribution removed successfully",
+            itemId: fulfillment.itemId,
+            contribution: fulfillment.amount != null,
+        });
     } catch (error) {
         console.error(error);
         return json({ message: "Internal server error" }, 500);
