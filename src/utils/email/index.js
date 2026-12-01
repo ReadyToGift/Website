@@ -1,7 +1,6 @@
-import mjml2html from "mjml";
 import { Plunk } from "plunk-node-sdk";
 import { getEnv } from "@/server/platform";
-import templateContent from "./templates/email-template.mjml?raw";
+import templateContent from "./templates/email-template.html?raw";
 
 const getFooter = ({ footer, contactSupportDefaultSubject }) => {
     let mailto = `mailto:support@readyto.gift`;
@@ -23,8 +22,7 @@ const createEmail = async ({ greeting, body, footer, preview }) => {
         .replace("{{greeting}}", greeting)
         .replace("{{preview}}", preview);
 
-    const { html } = await mjml2html(populatedTemplate);
-    return html;
+    return populatedTemplate;
 };
 
 export const sendEmail = async ({
