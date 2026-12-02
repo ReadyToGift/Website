@@ -1,8 +1,9 @@
 ---
-import { and, eq, inArray, isNull } from "drizzle-orm";
-import "@fontsource-variable/lora/wght.css";
+import { ENABLE_BILLING } from "astro:env/server";
 import "@fontsource/libertinus-serif-display/latin-400.css";
 import "@fontsource/luxurious-script/latin-400.css";
+import "@fontsource-variable/lora/wght.css";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import "vuetify/styles";
 import "@/assets/wedding.scss";
 import { requireAuth } from "@/auth";
@@ -16,13 +17,14 @@ import { db } from "@/db";
 import AstroLayout from "@/layouts/AstroLayout.astro";
 import { fulfillments, items, lists as listsTable } from "@/schema";
 import { groupListItems, WEDDING_PRICE_GROUPS } from "@/utils/listItems";
+import { focusPosition } from "@/utils/weddingFocus";
 import {
     DEFAULT_WEDDING_PRIMARY_FONT,
     DEFAULT_WEDDING_SECONDARY_FONT,
     normalizeWeddingFont,
     weddingFontFamily,
 } from "@/utils/weddingFonts";
-import { focusPosition } from "@/utils/weddingFocus";
+import { isListPublic } from "@/utils/weddingPublication";
 import {
     normalizeWeddingAccent,
     weddingAccentTheme,
@@ -43,10 +45,9 @@ if (!list) {
 const { user } = await requireAuth(Astro);
 const canManage = user?.id === list.author;
 
-// TODO: Re-enable private list check
-// if (list.private && user?.id !== list.author) {
-//     return Astro.rewrite("/404");
-// }
+if (!canManage && !isListPublic(list)) {
+    return Astro.rewrite("/404");
+}
 
 const weddingSections = list.weddingSections ?? [];
 const weddingDate = /^\d{4}-\d{2}-\d{2}$/.test(list.weddingDate ?? "")
@@ -113,6 +114,7 @@ const editableList = {
     description: list.description,
     id: list.id,
     private: list.private,
+    publicExpiry: list.publicExpiry,
     registryTitle: list.registryTitle,
     shortUrl: list.shortUrl,
     spoilSurprises: list.spoilSurprises,
@@ -140,7 +142,8 @@ const editableList = {
         const anchor = decodeURIComponent(window.location.hash.slice(1));
         if (anchor === "registry" || anchor.startsWith("item-")) {
             const scrollToAnchor = () => {
-                const target = document.getElementById(anchor) ||
+                const target =
+                    document.getElementById(anchor) ||
                     document.getElementById("registry");
                 target?.scrollIntoView({ block: "center", behavior: "auto" });
                 window.history.replaceState(
@@ -150,7 +153,8 @@ const editableList = {
                 );
             };
             if (document.readyState === "complete") scrollToAnchor();
-            else window.addEventListener("load", scrollToAnchor, { once: true });
+            else
+                window.addEventListener("load", scrollToAnchor, { once: true });
         }
     } catch {}
     </script>
@@ -170,9 +174,17 @@ const editableList = {
         </div>
         <div class="wedding-editor">
             {canManage ? (
-                <WeddingSectionsManager list={editableList} client:only="vue" />
+                <WeddingSectionsManager
+                    list={editableList}
+                    billingEnabled={ENABLE_BILLING}
+                    client:only="vue"
+                />
             ) : (
-                <WeddingHeaderActions list={editableList} client:only="vue" />
+                <WeddingHeaderActions
+                    list={editableList}
+                    billingEnabled={ENABLE_BILLING}
+                    client:only="vue"
+                />
             )}
         </div>
         {heroSections.length > 0 && (
@@ -208,7 +220,7 @@ const editableList = {
                     )}
                     {itemsWithFulfillments.length > 0 && (
                         <div class="view-toggle-slot">
-                            <WeddingItemsViewToggle client:load />
+                            <WeddingItemsViewToggle client:only="vue" />
                         </div>
                     )}
                 </div>

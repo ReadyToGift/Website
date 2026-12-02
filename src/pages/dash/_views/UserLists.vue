@@ -90,7 +90,10 @@
                                     limits.publicLists && limits.publicLists > 0
                                 "
                             >
-                                / {{ limits.publicLists }}
+                                ({{ userLists.quotaCount.public }}/{{
+                                    limits.publicLists
+                                }}
+                                standard)
                             </template>
                         </template>
                     </v-chip>
@@ -112,7 +115,10 @@
                                     limits.privateLists > 0
                                 "
                             >
-                                / {{ limits.privateLists }}
+                                ({{ userLists.quotaCount.private }}/{{
+                                    limits.privateLists
+                                }}
+                                standard)
                             </template>
                         </template>
                     </v-chip>
@@ -358,6 +364,11 @@ const getLists = async () => {
     setListsCount({
         private: privateLists.value.length,
         public: publicLists.value.length,
+        quotaPrivate: privateLists.value.filter(
+            (list) => list.type !== "wedding",
+        ).length,
+        quotaPublic: publicLists.value.filter((list) => list.type !== "wedding")
+            .length,
     });
 
     loading.value = false;

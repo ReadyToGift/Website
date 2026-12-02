@@ -4,6 +4,7 @@ import {
     ENABLE_BILLING,
     POLAR_ACCESS_TOKEN,
     POLAR_PRO_PRODUCT_ID,
+    POLAR_WEBHOOK_SECRET,
     POLAR_WEDDING_PRODUCT_ID,
     TRUSTED_PROXY_HEADERS,
 } from "astro:env/server";
@@ -29,4 +30,5 @@ export const auth = createAuth({
     polarAccessToken: POLAR_ACCESS_TOKEN,
     polarProProductId: POLAR_PRO_PRODUCT_ID,
     polarWeddingProductId: POLAR_WEDDING_PRODUCT_ID,
+    polarWebhookSecret: POLAR_WEBHOOK_SECRET,
 });

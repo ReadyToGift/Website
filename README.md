@@ -83,7 +83,6 @@ You can make use of the `FREE_TIER` limits to add limitations for users.
 
 `AUTOFILL_FREE_ALLOWANCE` is reliant on billing being enabled.
 
-
 #### Optional integrations
 
 | Variable                        | Description                                                                 |
@@ -229,6 +228,21 @@ pnpm exec biome check .
 ## Billing
 
 Billing is controlled by `ENABLE_BILLING`. When enabled, checkout and subscription management use Polar through Better Auth.
+
+Wedding lists are created as private drafts. Set `POLAR_ACCESS_TOKEN`,
+`POLAR_WEDDING_PRODUCT_ID`, and `POLAR_WEBHOOK_SECRET` to enable one-time
+checkout per list. The wedding Polar product must have one active fixed price,
+no recurring interval, and a name ending with a term such as
+`Wedding List (18 months)`. The price comes from Polar, and the number of
+months in the product name is saved with each checkout. In Polar, create a
+**Raw** webhook endpoint at `https://<your-domain>/api/auth/polar/webhooks`
+for `order.paid` and `order.refunded`; set `POLAR_WEBHOOK_SECRET` to that
+endpoint's signing secret. Wedding checkout remains unavailable until the
+secret is configured. When using `1password.env`, start the development
+server with `pnpm op dev` so the secret reference is resolved.
+Successful payment publishes the named list for the purchased term. A full
+refund removes that purchase's publication entitlement. Each additional list
+has its own checkout and purchase record.
 
 You can change the limits using the following:
 

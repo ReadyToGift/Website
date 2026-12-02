@@ -167,7 +167,7 @@ export const publicListLimitReached = computed(
             return false;
         }
         return (
-            limitsState.publicLists <= (userListsState.listCount?.public || 0)
+            limitsState.publicLists <= (userListsState.quotaCount?.public || 0)
         );
     },
 );
@@ -179,7 +179,8 @@ export const privateListLimitReached = computed(
             return false;
         }
         return (
-            limitsState.privateLists <= (userListsState.listCount?.private || 0)
+            limitsState.privateLists <=
+            (userListsState.quotaCount?.private || 0)
         );
     },
 );

@@ -1,8 +1,20 @@
-import { and, asc, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import {
+    and,
+    asc,
+    count,
+    desc,
+    eq,
+    gt,
+    inArray,
+    isNull,
+    ne,
+    or,
+} from "drizzle-orm";
 import { requireAuth } from "@/auth";
 import { user as users } from "@/auth-schema";
 import { db } from "@/db";
 import { items, lists } from "@/schema";
+import { isListPublic } from "@/utils/weddingPublication";
 
 export const prerender = false;
 
@@ -51,7 +63,14 @@ export const GET = async (context) => {
         const authorQuery = eq(lists.author, user.id);
         const savedListsQuery =
             savedListIDs.length > 0
-                ? and(inArray(lists.id, savedListIDs), eq(lists.private, false))
+                ? and(
+                      inArray(lists.id, savedListIDs),
+                      eq(lists.private, false),
+                      or(
+                          ne(lists.type, "wedding"),
+                          gt(lists.publicExpiry, new Date()),
+                      ),
+                  )
                 : undefined;
 
         const itemCount = count(items.id);
@@ -69,6 +88,7 @@ export const GET = async (context) => {
                 secondaryFont: lists.secondaryFont,
                 shortUrl: lists.shortUrl,
                 private: lists.private,
+                publicExpiry: lists.publicExpiry,
                 spoilSurprises: lists.spoilSurprises,
                 type: lists.type,
                 createdAt: lists.createdAt,
@@ -99,7 +119,10 @@ export const GET = async (context) => {
 
         return new Response(
             JSON.stringify({
-                lists: returnedLists,
+                lists: returnedLists.map((list) => ({
+                    ...list,
+                    private: !isListPublic(list),
+                })),
             }),
             {
                 status: 200,

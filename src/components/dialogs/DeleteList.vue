@@ -149,7 +149,11 @@ export default {
                     return;
                 }
 
-                adjustCount(this.list.private, -1);
+                adjustCount(
+                    this.list.private,
+                    -1,
+                    this.list.type === "wedding",
+                );
 
                 clientRouter.push("/dash/lists");
 

@@ -16,6 +16,7 @@ import {
     DEFAULT_WEDDING_SECONDARY_FONT,
     normalizeWeddingFont,
 } from "@/utils/weddingFonts";
+import { isListPublic } from "@/utils/weddingPublication";
 import { normalizeWeddingAccent } from "@/utils/weddingTheme";
 
 export const prerender = false;
@@ -27,14 +28,22 @@ const getListUsage = async ({ user }) => {
     });
 
     const userLists = await db
-        .select({ private: lists.private })
+        .select({
+            private: lists.private,
+            type: lists.type,
+            publicExpiry: lists.publicExpiry,
+        })
         .from(lists)
         .where(eq(lists.author, userID));
 
     return {
         limits,
-        publicListCount: userLists.filter((list) => !list.private).length,
-        privateListCount: userLists.filter((list) => list.private).length,
+        publicListCount: userLists.filter(
+            (list) => list.type !== "wedding" && isListPublic(list),
+        ).length,
+        privateListCount: userLists.filter(
+            (list) => list.type !== "wedding" && !isListPublic(list),
+        ).length,
     };
 };
 
@@ -89,6 +98,7 @@ export const GET = async (context) => {
                 secondaryFont: lists.secondaryFont,
                 shortUrl: lists.shortUrl,
                 private: lists.private,
+                publicExpiry: lists.publicExpiry,
                 spoilSurprises: lists.spoilSurprises,
                 type: lists.type,
                 createdAt: lists.createdAt,
@@ -115,12 +125,14 @@ export const GET = async (context) => {
         const revealContributions =
             list.author !== user?.id || list.spoilSurprises;
 
-        if (list.private && list.author !== user?.id) {
+        const publicList = isListPublic(list);
+        if (!publicList && list.author !== user?.id) {
             return new Response(JSON.stringify({ message: "Unauthorized" }), {
                 status: 403,
                 headers: { "Content-Type": "application/json" },
             });
         }
+        list.private = !publicList;
 
         const listItems = await db
             .select()
@@ -305,19 +317,31 @@ export const POST = async (context) => {
                 },
             );
         }
+        if (type === "wedding" && !cleanShortUrl) {
+            return new Response(
+                JSON.stringify({
+                    message: "A short URL is required for wedding lists",
+                }),
+                {
+                    status: 400,
+                    headers: { "Content-Type": "application/json" },
+                },
+            );
+        }
 
+        const requestedPrivate = type === "wedding" ? true : isPrivate;
         const usage = await getListUsage({ user });
-        const limit = isPrivate
+        const limit = requestedPrivate
             ? usage.limits.privateLists
             : usage.limits.publicLists;
-        const count = isPrivate
+        const count = requestedPrivate
             ? usage.privateListCount
             : usage.publicListCount;
 
-        if (limit !== -1 && count >= limit) {
+        if (type !== "wedding" && limit !== -1 && count >= limit) {
             return new Response(
                 JSON.stringify({
-                    message: isPrivate
+                    message: requestedPrivate
                         ? "Private list limit reached"
                         : "Public list limit reached",
                 }),
@@ -374,7 +398,7 @@ export const POST = async (context) => {
                         : null,
                 currency,
                 description: cleanDescription,
-                private: Boolean(isPrivate),
+                private: Boolean(requestedPrivate),
                 shortUrl: cleanShortUrl,
                 spoilSurprises: spoilSurprises === true,
                 title: cleanTitle,
@@ -765,7 +789,27 @@ export const PUT = async (context) => {
         const updatingToPublic =
             changes.private === false && existingList.private === true;
 
-        if (updatingToPrivate || updatingToPublic) {
+        if (
+            existingList.type === "wedding" &&
+            changes.private === false &&
+            (!existingList.publicExpiry ||
+                existingList.publicExpiry <= new Date())
+        ) {
+            return new Response(
+                JSON.stringify({
+                    message: "Payment required to publish this wedding list",
+                }),
+                {
+                    status: 403,
+                    headers: { "Content-Type": "application/json" },
+                },
+            );
+        }
+
+        if (
+            existingList.type !== "wedding" &&
+            (updatingToPrivate || updatingToPublic)
+        ) {
             const usage = await getListUsage({ user });
             const limit = updatingToPrivate
                 ? usage.limits.privateLists

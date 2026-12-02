@@ -5,9 +5,18 @@ export const userLists = map({
         public: 0,
         private: 0,
     },
+    quotaCount: {
+        public: 0,
+        private: 0,
+    },
 });
 
-export const setCount = ({ public: publicCount, private: privateCount }) => {
+export const setCount = ({
+    public: publicCount,
+    private: privateCount,
+    quotaPublic = publicCount,
+    quotaPrivate = privateCount,
+}) => {
     const current = userLists.get();
     userLists.set({
         ...current,
@@ -15,10 +24,14 @@ export const setCount = ({ public: publicCount, private: privateCount }) => {
             public: publicCount,
             private: privateCount,
         },
+        quotaCount: {
+            public: quotaPublic,
+            private: quotaPrivate,
+        },
     });
 };
 
-export const adjustCount = (isPrivate, delta) => {
+export const adjustCount = (isPrivate, delta, isWedding = false) => {
     const current = userLists.get();
     const { listCount } = current;
     const updatedListCount = {
@@ -30,6 +43,14 @@ export const adjustCount = (isPrivate, delta) => {
     userLists.set({
         ...current,
         listCount: updatedListCount,
+        quotaCount: isWedding
+            ? current.quotaCount
+            : {
+                  ...current.quotaCount,
+                  [isPrivate ? "private" : "public"]:
+                      current.quotaCount[isPrivate ? "private" : "public"] +
+                      delta,
+              },
     });
 };
 

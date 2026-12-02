@@ -1,5 +1,11 @@
 import { passkey } from "@better-auth/passkey";
-import { checkout, polar, portal, usage } from "@polar-sh/better-auth";
+import {
+    checkout,
+    polar,
+    portal,
+    usage,
+    webhooks,
+} from "@polar-sh/better-auth";
 import { createPolarCore } from "@polar-sh/sdk/2026-10";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -9,6 +15,10 @@ import * as schema from "@/auth-schema";
 import { db } from "@/db";
 import { deleteCache, getCache, setCache } from "@/server/cache";
 import { waitUntil } from "@/server/platform";
+import {
+    recordWeddingPayment,
+    recordWeddingRefund,
+} from "@/server/weddingPayments";
 import { sendEmail } from "@/utils/email/index";
 import {
     MAX_AVATAR_BYTES,
@@ -25,6 +35,7 @@ export const createAuth = ({
     polarAccessToken,
     polarProProductId,
     polarWeddingProductId,
+    polarWebhookSecret,
 }) => {
     if (!betterAuthSecret) throw new Error("Missing BETTER_AUTH_SECRET");
 
@@ -99,16 +110,29 @@ export const createAuth = ({
                                 productId: polarProProductId,
                                 slug: "pro",
                             },
-                            {
-                                productId: polarWeddingProductId,
-                                slug: "wedding",
-                            },
                         ],
                         successUrl: "/dash/settings/billing?status=success",
                         authenticatedUsersOnly: true,
                     }),
                     portal(),
                     usage(),
+                    ...(polarWebhookSecret
+                        ? [
+                              webhooks({
+                                  secret: polarWebhookSecret,
+                                  onOrderPaid: (event) =>
+                                      recordWeddingPayment(
+                                          event,
+                                          polarWeddingProductId,
+                                      ),
+                                  onOrderRefunded: (event) =>
+                                      recordWeddingRefund(
+                                          event,
+                                          polarWeddingProductId,
+                                      ),
+                              }),
+                          ]
+                        : []),
                 ],
             }),
         );

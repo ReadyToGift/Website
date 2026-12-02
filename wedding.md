@@ -1,11 +1,11 @@
 - [ ] Disable community items
 - [ ] Add included autofill
 - [ ] Disable moving in/out
-- [ ] Add publishing checkout
-  - [ ] Track what has been paid for etc
+- [x] Add publishing checkout
+  - [x] Track each list's paid orders
 - [ ] Add maximum section count
 - [ ] Handle limits for items
 - [ ] Password protection
-- [ ] Duration of 18 months
+- [x] Publication duration from the Polar product name
 - [ ] Custom domain
 - [ ] End of use export, PDF or summary

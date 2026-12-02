@@ -53,7 +53,9 @@
                     />
                     <v-alert
                         v-if="
-                            editedList.private && privateListLimitReached.value
+                            editedList.type !== 'wedding' &&
+                            editedList.private &&
+                            privateListLimitReached.value
                         "
                         type="warning"
                         border="start"
@@ -98,7 +100,9 @@
                     </v-alert>
                     <v-alert
                         v-if="
-                            !editedList.private && publicListLimitReached.value
+                            editedList.type !== 'wedding' &&
+                            !editedList.private &&
+                            publicListLimitReached.value
                         "
                         type="warning"
                         border="start"
@@ -151,9 +155,11 @@
                         variant="elevated"
                         :loading="loading"
                         :disabled="
-                            (!editedList.private &&
+                            (editedList.type !== 'wedding' &&
+                                !editedList.private &&
                                 publicListLimitReached.value) ||
-                            (editedList.private &&
+                            (editedList.type !== 'wedding' &&
+                                editedList.private &&
                                 privateListLimitReached.value)
                         "
                     />
@@ -357,11 +363,11 @@ export default {
 
             if (this.previousValues.private !== this.editedList.private) {
                 if (this.editedList.private) {
-                    adjustCount(true, 1);
-                    adjustCount(false, -1);
+                    adjustCount(true, 1, this.list.type === "wedding");
+                    adjustCount(false, -1, this.list.type === "wedding");
                 } else {
-                    adjustCount(false, 1);
-                    adjustCount(true, -1);
+                    adjustCount(false, 1, this.list.type === "wedding");
+                    adjustCount(true, -1, this.list.type === "wedding");
                 }
             }
 

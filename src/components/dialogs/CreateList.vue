@@ -60,7 +60,7 @@
                         @click="selectListType('wedding')"
                     >
                         Wedding Wishlist{{
-                            weddingPrice ? ` (${weddingPrice})` : ""
+                            weddingPrice ? ` (${weddingPrice} to publish)` : ""
                         }}
                     </v-btn>
                 </v-card-text>
@@ -79,6 +79,26 @@
                 <v-card-text>
                     <ListFields v-model:list="newList" />
                     <v-alert
+                        v-if="
+                            newList.type === 'wedding' && config.enableBilling
+                        "
+                        type="info"
+                        variant="tonal"
+                        class="mt-4"
+                    >
+                        Create a private draft now.
+                        <template v-if="weddingPrice && weddingDurationMonths">
+                            Publishing costs {{ weddingPrice }} per list for
+                            {{ weddingDurationMonths }}
+                            {{
+                                weddingDurationMonths === 1 ? "month" : "months"
+                            }}.
+                        </template>
+                        <template v-else>
+                            See the price and publication term at checkout.
+                        </template>
+                    </v-alert>
+                    <v-alert
                         v-if="alert"
                         type="error"
                         border="start"
@@ -89,7 +109,11 @@
                         :text="alert.text"
                     />
                     <v-alert
-                        v-if="newList.private && privateListLimitReached"
+                        v-if="
+                            newList.type !== 'wedding' &&
+                            newList.private &&
+                            privateListLimitReached
+                        "
                         type="warning"
                         border="start"
                         class="mt-4 min-w-0 overflow-visible flex-shrink-1"
@@ -132,7 +156,11 @@
                         </template>
                     </v-alert>
                     <v-alert
-                        v-if="!newList.private && publicListLimitReached"
+                        v-if="
+                            newList.type !== 'wedding' &&
+                            !newList.private &&
+                            publicListLimitReached
+                        "
                         type="warning"
                         border="start"
                         class="mt-4 min-w-0 overflow-visible flex-shrink-1"
@@ -184,8 +212,12 @@
                         variant="elevated"
                         :loading="loading"
                         :disabled="
-                            (!newList.private && publicListLimitReached) ||
-                            (newList.private && privateListLimitReached)
+                            (newList.type !== 'wedding' &&
+                                !newList.private &&
+                                publicListLimitReached) ||
+                            (newList.type !== 'wedding' &&
+                                newList.private &&
+                                privateListLimitReached)
                         "
                     />
                 </v-card-actions>
@@ -256,6 +288,7 @@ export default {
             loading: false,
             listTypeSelected: false,
             weddingPrice: null,
+            weddingDurationMonths: null,
             mdiAlert,
             mdiPlus,
             newList: {
@@ -306,6 +339,7 @@ export default {
             try {
                 const product = await getWeddingProduct();
                 const price = product?.price;
+                this.weddingDurationMonths = product?.durationMonths ?? null;
 
                 if (price?.price_amount != null && price.price_currency) {
                     const formattedPrice = formatMinorCurrency(

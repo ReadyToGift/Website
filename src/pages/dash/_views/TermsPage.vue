@@ -4,7 +4,7 @@
             <p class="text-overline text-primary mb-2">Readyto.gift</p>
             <h1 class="text-h3 text-primary mb-2">Terms &amp; Conditions</h1>
             <p class="text-body-2 text-medium-emphasis mb-8">
-                Last updated: 21 November 2026
+                Last updated: 30 November 2026
             </p>
 
             <p>
@@ -50,6 +50,29 @@
                 service. We may remove content or restrict access where
                 reasonably necessary to address abuse, security issues or legal
                 obligations. If you think we made a mistake, contact us.
+            </p>
+
+            <h2 class="text-h5 text-primary mt-8 mb-2">
+                Wedding list publication
+            </h2>
+            <p class="mb-3">
+                You can prepare a wedding list privately. Publishing each list
+                requires a separate one-time purchase. The price and publication
+                term are shown when you create a list and at checkout. The first
+                term begins when payment succeeds. Checkout shows the final
+                amount, including any applicable tax, before you pay.
+            </p>
+            <p>
+                Wedding list purchases do not renew automatically. A renewal
+                adds the term shown at checkout from the current expiry, or from
+                the new payment date if the list has already expired. When the
+                term ends, the list becomes private to its owner until renewed.
+                A full refund may remove the purchased publication period. Polar
+                handles checkout under its
+                <a href="https://polar.sh/legal/checkout-buyer-terms">
+                    buyer terms
+                </a
+                >.
             </p>
 
             <h2 class="text-h5 text-primary mt-8 mb-2">Pro subscriptions</h2>

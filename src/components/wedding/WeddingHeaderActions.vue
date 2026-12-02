@@ -1,6 +1,39 @@
 <template>
-    <EditList v-if="canManage" :list="list" compact @updateList="handleUpdate" />
+    <EditList
+        v-if="canManage"
+        :list="list"
+        compact
+        @updateList="handleUpdate"
+    />
     <v-btn
+        v-if="canManage && billingEnabled && !published && !paymentReturning"
+        rounded="0"
+        variant="text"
+        :loading="checkingOut"
+        :disabled="!weddingOffer?.checkoutAvailable"
+        @click="startCheckout"
+    >
+        {{ checkoutLabel }}
+    </v-btn>
+    <v-btn
+        v-if="canManage && paymentReturning && !published"
+        rounded="0"
+        variant="text"
+        disabled
+    >
+        Payment processing — refresh shortly
+    </v-btn>
+    <v-btn
+        v-if="canManage && published"
+        class="wedding-public-status"
+        rounded="0"
+        variant="text"
+        disabled
+    >
+        Public until {{ expiryLabel }}
+    </v-btn>
+    <v-btn
+        v-if="published"
         class="wedding-share-button"
         :class="{ 'is-standalone': !canManage }"
         :prepend-icon="mdiShare"
@@ -11,6 +44,10 @@
         Share list
     </v-btn>
     <DeleteList v-if="canManage" :list="list" compact />
+
+    <v-snackbar v-model="checkoutErrorOpen" color="error" :timeout="5000">
+        {{ checkoutError }}
+    </v-snackbar>
 
     <v-snackbar
         v-model="shareSnackbarOpen"
@@ -23,11 +60,18 @@
 
 <script setup>
 import { mdiShare } from "@mdi/js";
-import { ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import DeleteList from "@/components/dialogs/DeleteList.vue";
 import EditList from "@/components/dialogs/EditList.vue";
+import { getWeddingProduct } from "@/stores/billing";
+import { formatMinorCurrency } from "@/stores/currency";
+import { handleFetch } from "@/utils/handleFetch";
 
-defineProps({
+const props = defineProps({
+    billingEnabled: {
+        default: false,
+        type: Boolean,
+    },
     canManage: {
         default: false,
         type: Boolean,
@@ -39,6 +83,80 @@ defineProps({
 });
 
 const shareSnackbarOpen = ref(false);
+const checkoutErrorOpen = ref(false);
+const checkoutError = ref("");
+const checkingOut = ref(false);
+const weddingOffer = ref(null);
+const paymentReturning =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("payment") === "success";
+
+onMounted(async () => {
+    if (props.canManage && props.billingEnabled) {
+        weddingOffer.value = await getWeddingProduct();
+    }
+});
+
+onMounted(() => {
+    if (!props.canManage || !paymentReturning || published.value) return;
+    let attempts = 0;
+    const checkPublication = async () => {
+        const [response] = await handleFetch(
+            `/api/content/list?listId=${encodeURIComponent(props.list.id)}`,
+        );
+        if (response?.list && !response.list.private) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("payment");
+            window.location.replace(url.href);
+            return;
+        }
+        if (++attempts < 12) window.setTimeout(checkPublication, 2500);
+    };
+    window.setTimeout(checkPublication, 2500);
+});
+const published = computed(
+    () =>
+        !props.list.private &&
+        props.list.publicExpiry &&
+        new Date(props.list.publicExpiry).getTime() > Date.now(),
+);
+const checkoutLabel = computed(() => {
+    if (!weddingOffer.value) return "Pricing unavailable";
+    if (!weddingOffer.value.checkoutAvailable)
+        return "Checkout temporarily unavailable";
+    const { price, durationMonths } = weddingOffer.value;
+    const amount = formatMinorCurrency(
+        price.price_amount,
+        price.price_currency,
+    );
+    const duration = `${durationMonths} ${durationMonths === 1 ? "month" : "months"}`;
+    return `${props.list.publicExpiry ? "Renew" : "Publish"} for ${amount} · ${duration}`;
+});
+const expiryLabel = computed(() =>
+    new Date(props.list.publicExpiry).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    }),
+);
+
+const startCheckout = async () => {
+    checkingOut.value = true;
+    try {
+        const [response, error] = await handleFetch("/api/billing/wedding", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ listId: props.list.id }),
+        });
+        if (error || !response?.url)
+            throw new Error(error?.message || "Unable to start checkout");
+        window.location.assign(response.url);
+    } catch (error) {
+        checkoutError.value = error.message;
+        checkoutErrorOpen.value = true;
+        checkingOut.value = false;
+    }
+};
 
 const copyListURL = async () => {
     const listURL = new URL(window.location.href);
@@ -69,6 +187,10 @@ const handleUpdate = ({ list: updatedList }) => {
 </script>
 
 <style scoped>
+.wedding-public-status.v-btn--disabled {
+    opacity: 1;
+}
+
 .wedding-share-button.is-standalone {
     background: var(--wedding-paper, #fff);
     border: 1px solid var(--wedding-accent, #083c62);

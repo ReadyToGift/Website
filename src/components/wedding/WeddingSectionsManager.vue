@@ -7,7 +7,11 @@
             @save="saveSections"
         >
             <template #management-actions>
-                <WeddingHeaderActions :list="list" can-manage />
+                <WeddingHeaderActions
+                    :list="list"
+                    :billing-enabled="billingEnabled"
+                    can-manage
+                />
             </template>
         </WeddingSectionsEditor>
     </div>
@@ -20,6 +24,10 @@ import WeddingSectionsEditor from "@/components/wedding/WeddingSectionsEditor.vu
 import { handleFetch } from "@/utils/handleFetch";
 
 const props = defineProps({
+    billingEnabled: {
+        default: false,
+        type: Boolean,
+    },
     list: {
         required: true,
         type: Object,

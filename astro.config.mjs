@@ -67,6 +67,7 @@ export default defineConfig({
     adapter: isCloudflare
         ? cloudflare({
               sessionKVBindingName: "SESSION",
+              imageService: "custom", // sharp
           })
         : node({
               mode: "standalone",
@@ -179,6 +180,11 @@ export default defineConfig({
                 optional: true,
             }),
             POLAR_WEDDING_PRODUCT_ID: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
+            POLAR_WEBHOOK_SECRET: envField.string({
                 context: "server",
                 access: "secret",
                 optional: true,
