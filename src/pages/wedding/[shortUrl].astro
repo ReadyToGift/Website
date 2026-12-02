@@ -7,6 +7,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import "vuetify/styles";
 import "@/assets/wedding.scss";
 import { requireAuth } from "@/auth";
+import GlobalDialogs from "@/components/GlobalDialogs.vue";
 import ItemCard from "@/components/wedding/ItemCard.astro";
 import WeddingCreateItem from "@/components/wedding/WeddingCreateItem.vue";
 import WeddingHeaderActions from "@/components/wedding/WeddingHeaderActions.vue";
@@ -17,6 +18,7 @@ import { db } from "@/db";
 import AstroLayout from "@/layouts/AstroLayout.astro";
 import { fulfillments, items, lists as listsTable } from "@/schema";
 import { groupListItems, WEDDING_PRICE_GROUPS } from "@/utils/listItems";
+import { addWeddingFulfillments } from "@/utils/weddingContributions";
 import { focusPosition } from "@/utils/weddingFocus";
 import {
     DEFAULT_WEDDING_PRIMARY_FONT,
@@ -77,15 +79,12 @@ const itemFulfillments = weddingItemIDs.length
           .from(fulfillments)
           .where(inArray(fulfillments.item, weddingItemIDs))
     : [];
-const itemsWithFulfillments = weddingItems
-    .sort((a, b) => (a.price ?? 0) - (b.price ?? 0))
-    .map((item) => ({
-        ...item,
-        fulfillment:
-            itemFulfillments.find(
-                (fulfillment) => fulfillment.item === item.id,
-            ) ?? null,
-    }));
+const revealContributions = !canManage || list.spoilSurprises;
+const itemsWithFulfillments = addWeddingFulfillments(
+    weddingItems.sort((a, b) => (a.price ?? 0) - (b.price ?? 0)),
+    itemFulfillments,
+    revealContributions,
+);
 const itemGroups = groupListItems({
     currency: list.currency,
     flexibleTitle: "Other gifts",
@@ -131,6 +130,7 @@ const editableList = {
     bodyStyle={bodyStyle}
     pageClass="wedding-page"
 >
+    <GlobalDialogs client:only="vue" />
     <script is:inline>
     try {
         if (localStorage.getItem("wedding-items-view") === "grid") {

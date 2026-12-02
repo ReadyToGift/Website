@@ -74,7 +74,10 @@ export const POST = async (context) => {
         }
 
         const isContribution = amount != null;
-        if (isContribution && !sanitizeText(name, MAX_TEXT_LENGTHS.fulfillmentName)) {
+        if (
+            isContribution &&
+            !sanitizeText(name, MAX_TEXT_LENGTHS.fulfillmentName)
+        ) {
             return json({ message: "Enter your name" }, 400);
         }
         if (
@@ -97,10 +100,7 @@ export const POST = async (context) => {
             .select({ id: fulfillments.id })
             .from(fulfillments)
             .where(
-                and(
-                    eq(fulfillments.item, itemId),
-                    isNull(fulfillments.amount),
-                ),
+                and(eq(fulfillments.item, itemId), isNull(fulfillments.amount)),
             );
         if (existingFulfillment) {
             return json(
@@ -116,7 +116,10 @@ export const POST = async (context) => {
             .insert(fulfillments)
             .values({
                 item: itemId,
-                name: sanitizeText(name || "", MAX_TEXT_LENGTHS.fulfillmentName),
+                name: sanitizeText(
+                    name || "",
+                    MAX_TEXT_LENGTHS.fulfillmentName,
+                ),
                 amount: isContribution ? Math.round(amount * 100) / 100 : null,
             })
             .returning();
@@ -209,7 +212,6 @@ export const DELETE = async (context) => {
         ) {
             return json({ message: "Unauthorized" }, 403);
         }
-
         await db
             .delete(fulfillments)
             .where(eq(fulfillments.id, fulfillment.id));

@@ -8,12 +8,10 @@
             @newItem="handleNewItem"
         />
     </div>
-    <GlobalDialogs />
 </template>
 
 <script setup>
 import ModifyItem from "@/components/dialogs/ModifyItem.vue";
-import GlobalDialogs from "@/components/GlobalDialogs.vue";
 import { reloadAtWeddingAnchor } from "@/utils/weddingItemAnchor";
 
 defineProps({

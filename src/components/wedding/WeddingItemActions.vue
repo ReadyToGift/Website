@@ -3,7 +3,7 @@
         <v-btn-group
             v-if="showFulfillment || websiteUrl"
             class="item-primary-actions"
-            role="group"
+            tag="fieldset"
             aria-label="Gift actions"
             border
             divided
@@ -13,11 +13,55 @@
             <FulfillItem
                 v-if="showFulfillment"
                 :item="item"
-                :instant="wishlistOwner && list.spoilSurprises"
+                :currency="currency"
+                :instant="
+                    wishlistOwner &&
+                    list.spoilSurprises &&
+                    !item.allowContributions &&
+                    !!item.fulfillment
+                "
                 variant="text"
                 @fulfillItem="reloadItem"
+                @contributeItem="reloadItem"
                 @unfulfillItem="reloadItem"
             />
+            <v-menu
+                v-if="
+                    showFulfillment &&
+                    item.allowContributions &&
+                    item.contributions?.length
+                "
+            >
+                <template #activator="{ props: activatorProps }">
+                    <v-btn
+                        v-bind="activatorProps"
+                        :prepend-icon="mdiChevronDown"
+                        :aria-label="`Show contributions for ${item.title}`"
+                        variant="text"
+                    >
+                        {{ item.contributionCount }}
+                        contributed
+                    </v-btn>
+                </template>
+                <v-list density="compact">
+                    <v-list-item
+                        v-for="contribution in sortedContributions"
+                        :key="contribution.id"
+                        :title="`${contribution.name}: ${formatAmount(contribution.amount)}`"
+                        :subtitle="formatDate(contribution.createdAt)"
+                    >
+                        <template #append>
+                            <v-btn
+                                :icon="mdiClose"
+                                :aria-label="`Remove contribution from ${contribution.name}`"
+                                size="small"
+                                variant="text"
+                                @click.stop="removeContribution(contribution)"
+                            />
+                        </template>
+                    </v-list-item>
+                </v-list>
+            </v-menu>
             <v-btn
                 v-if="websiteUrl"
                 :href="websiteUrl"
@@ -31,7 +75,7 @@
         <v-btn-group
             v-if="wishlistOwner && !item.communityList"
             class="item-manage-actions"
-            role="group"
+            tag="fieldset"
             aria-label="Manage gift"
             border
             divided
@@ -57,12 +101,13 @@
 </template>
 
 <script setup>
-import { mdiOpenInNew } from "@mdi/js";
+import { mdiChevronDown, mdiClose, mdiOpenInNew } from "@mdi/js";
 import { computed } from "vue";
-import { VBtn, VBtnGroup } from "vuetify/components";
 import DeleteItem from "@/components/dialogs/DeleteItem.vue";
 import FulfillItem from "@/components/dialogs/FulfillItem.vue";
 import ModifyItem from "@/components/dialogs/ModifyItem.vue";
+import { create as createDialog } from "@/stores/dialogs";
+import { handleFetch } from "@/utils/handleFetch";
 import { reloadAtWeddingAnchor } from "@/utils/weddingItemAnchor";
 
 const props = defineProps({
@@ -98,6 +143,52 @@ const websiteUrl = computed(() => {
         return null;
     }
 });
+const sortedContributions = computed(() =>
+    [...(props.item.contributions || [])].sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+    ),
+);
+const formatAmount = (amount) =>
+    new Intl.NumberFormat("en-GB", {
+        currency: props.currency,
+        style: "currency",
+    }).format(amount);
+const formatDate = (value) =>
+    value
+        ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+              new Date(value),
+          )
+        : "";
+
+const removeContribution = async (contribution) => {
+    const confirmation = await createDialog({
+        actions: [
+            { action: "close", text: "Cancel" },
+            { action: "close", color: "error", text: "Remove" },
+        ],
+        async: true,
+        text: "Remove this contribution? The total will be updated for everyone.",
+        title: "Remove contribution?",
+        variant: "warning",
+    });
+    if (confirmation.action !== "Remove") return;
+
+    const [, error] = await handleFetch("/api/content/item/fulfillment", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fulfillmentId: contribution.id }),
+    });
+    if (error) {
+        await createDialog({
+            actions: [{ action: "close", color: "primary", text: "Okay" }],
+            text: error.message || "Unable to remove this contribution.",
+            title: "Could not remove contribution",
+            variant: "warning",
+        });
+        return;
+    }
+    reloadItem();
+};
 
 const reloadItem = () => reloadAtWeddingAnchor(props.item.id);
 const reloadRegistry = () => reloadAtWeddingAnchor();
@@ -120,7 +211,7 @@ const reloadRegistry = () => reloadAtWeddingAnchor();
 }
 
 .wedding-item-actions :deep(.v-btn) {
-    font-family: var(--wedding-secondary-font, Georgia, serif) !important;
+    font-family: var(--wedding-secondary-font, Georgia, serif);
     font-size: 0.95rem;
     letter-spacing: normal;
     padding-inline: 0.75rem;

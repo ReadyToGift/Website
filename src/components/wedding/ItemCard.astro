@@ -16,7 +16,27 @@ const formattedPrice =
               style: "currency",
           }).format(item.price)
         : null;
+const contributionTotal = item.contributionTotal || 0;
+const formattedContributionTotal = item.contributionCount
+    ? new Intl.NumberFormat("en-GB", {
+          currency: list.currency || "GBP",
+          style: "currency",
+      }).format(contributionTotal)
+    : null;
+const contributionProgress =
+    item.price > 0 ? Math.min(100, (contributionTotal / item.price) * 100) : 0;
+const contributionProgressLabel =
+    contributionTotal > item.price && item.price > 0
+        ? `${new Intl.NumberFormat("en-GB", {
+              currency: list.currency || "GBP",
+              style: "currency",
+          }).format(contributionTotal - item.price)} over target`
+        : `${Math.round(contributionProgress)}%`;
 const itemForClient = {
+    allowContributions: item.allowContributions,
+    contributionCount: item.contributionCount,
+    contributionTotal: item.contributionTotal,
+    contributions: item.contributions,
     description: item.description,
     displayPrice: item.displayPrice,
     fulfillment: item.fulfillment,
@@ -74,6 +94,29 @@ const listForClient = {
                         Fulfilled by {item.fulfillment.name}
                     </span>
                 )}
+                {showFulfillment && formattedContributionTotal && (
+                    <span class="item-status">
+                        {formattedContributionTotal}
+                        {formattedPrice ? ` / ${formattedPrice}` : ""}{" "}
+                        contributed
+                    </span>
+                )}
+                {showFulfillment &&
+                    item.allowContributions &&
+                    item.price > 0 && (
+                        <div
+                            class="item-contribution-progress"
+                            role="progressbar"
+                            aria-label={`${item.title}: ${contributionProgressLabel} contributed`}
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow={Math.round(contributionProgress)}
+                        >
+                            <span
+                                style={`width: ${contributionProgress}%`}
+                            ></span>
+                        </div>
+                    )}
                 {item.priority && item.priority !== "none" && (
                     <span class="item-status">{item.priority}</span>
                 )}
@@ -181,6 +224,19 @@ const listForClient = {
     color: rgb(25 28 32 / 0.7);
     font-size: 0.875rem;
     text-transform: capitalize;
+}
+
+.item-contribution-progress {
+    background: var(--wedding-surface-raised);
+    height: 0.35rem;
+    overflow: hidden;
+    width: min(100%, 15rem);
+}
+
+.item-contribution-progress span {
+    background: var(--wedding-accent);
+    display: block;
+    height: 100%;
 }
 
 :global(html[data-wedding-items-view="grid"] .wedding-items)
