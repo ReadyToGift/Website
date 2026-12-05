@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS base
+FROM --platform=linux/amd64 node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
@@ -22,7 +22,7 @@ COPY . .
 RUN DOMAIN="$DOMAIN" ALLOWED_DOMAINS="$ALLOWED_DOMAINS" pnpm build \
 	&& pnpm deploy --filter . --prod /app/prod
 
-FROM --platform=linux/amd64 gcr.io/distroless/nodejs26-debian13@sha256:13e3ac17e2911d238622fea7808a7a161ba6b33a41e542ded6e399387e1dbc84 AS runtime
+FROM --platform=linux/amd64 gcr.io/distroless/nodejs26-debian13@sha256:8a1239acd648b2617d9efeef678e01ab92374afb0996f80458d2ed9175d2dedf AS runtime
 
 WORKDIR /app
 
