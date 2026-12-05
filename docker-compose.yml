@@ -29,5 +29,5 @@ services:
             - redis
     redis:
         container_name: readytogift-redis
-        image: redis:latest@sha256:ca1cb6df9313d0186b68f19b60fc2802e0c76e8542b2c05650b560e7bbb3cc8f
+        image: redis:latest@sha256:0bcd6f821eb9c2f05eb90b2442f3dde12785a76d006f57b1c524a2ced486ff96
         restart: unless-stopped
