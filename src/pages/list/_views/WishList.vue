@@ -218,6 +218,7 @@ export default {
         itemLimitReached() {
             return (
                 this.wishlistOwner &&
+                this.list.type !== "wedding" &&
                 this.list.itemCount >= this.limits.itemsPerList &&
                 this.limits.itemsPerList !== -1
             );

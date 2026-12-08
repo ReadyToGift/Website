@@ -115,12 +115,19 @@
                         v-if="list.itemCount !== null"
                     >
                         {{
-                            ownList && limits.itemsPerList > 0
+                            ownList &&
+                            list.type !== "wedding" &&
+                            limits.itemsPerList > 0
                                 ? `${list.itemCount}/${limits.itemsPerList}`
                                 : `${list.itemCount}`
                         }}
                         items
-                        <div class="progress" v-if="config.enableBilling">
+                        <div
+                            class="progress"
+                            v-if="
+                                config.enableBilling && list.type !== 'wedding'
+                            "
+                        >
                             <v-progress-linear
                                 :max="limits.itemsPerList"
                                 :model-value="list.itemCount"

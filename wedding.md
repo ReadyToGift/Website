@@ -4,7 +4,7 @@
 - [x] Add publishing checkout
   - [x] Track each list's paid orders
 - [x] Add maximum section count
-- [ ] Disable limits for items
+- [x] Disable limits for items
 - [ ] Password protection
 - [x] Publication duration from the Polar product name
 - [ ] Custom domain

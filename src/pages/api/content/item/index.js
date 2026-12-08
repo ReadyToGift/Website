@@ -178,15 +178,18 @@ export const POST = async (context) => {
             return json({ message: "Unauthorized" }, 403);
         }
         if (!communityItem) {
-            const { limits } = await getUserLimits({
-                user,
-            });
-            const itemCount = await getItemCount(listId);
-            if (
-                limits.itemsPerList !== -1 &&
-                itemCount >= limits.itemsPerList
-            ) {
-                return json({ message: "Item limit for list reached" }, 400);
+            if (list.type !== "wedding") {
+                const { limits } = await getUserLimits({ user });
+                const itemCount = await getItemCount(listId);
+                if (
+                    limits.itemsPerList !== -1 &&
+                    itemCount >= limits.itemsPerList
+                ) {
+                    return json(
+                        { message: "Item limit for list reached" },
+                        400,
+                    );
+                }
             }
         }
 

@@ -32,6 +32,7 @@ export const setCount = ({
 };
 
 export const adjustCount = (isPrivate, delta, isWedding = false) => {
+    if (isWedding) return;
     const current = userLists.get();
     const { listCount } = current;
     const updatedListCount = {
