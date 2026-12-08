@@ -84,16 +84,17 @@
                     >
                         <template v-if="loading"> - </template>
                         <template v-else>
-                            {{ userLists.listCount.public }}
                             <template
                                 v-if="
                                     limits.publicLists && limits.publicLists > 0
                                 "
                             >
-                                ({{ userLists.quotaCount.public }}/{{
+                                {{ userLists.quotaCount.public }}/{{
                                     limits.publicLists
                                 }}
-                                standard)
+                            </template>
+                            <template v-else>
+                                {{ userLists.listCount.public }}
                             </template>
                         </template>
                     </v-chip>
@@ -108,19 +109,36 @@
                     >
                         <template v-if="loading"> - </template>
                         <template v-else>
-                            {{ userLists.listCount.private }}
                             <template
                                 v-if="
                                     limits.privateLists &&
                                     limits.privateLists > 0
                                 "
                             >
-                                ({{ userLists.quotaCount.private }}/{{
+                                {{ userLists.quotaCount.private }}/{{
                                     limits.privateLists
                                 }}
-                                standard)
+                            </template>
+                            <template v-else>
+                                {{ userLists.listCount.private }}
                             </template>
                         </template>
+                    </v-chip>
+                </v-tab>
+                <v-tab
+                    v-if="weddingLists.length"
+                    value="wedding"
+                    :prepend-icon="mdiRing"
+                    :disabled="!!quickCreateURL"
+                >
+                    Wedding {{ $vuetify.display.mobile ? "" : "Lists" }}
+                    <v-chip
+                        rounded="pill"
+                        variant="tonal"
+                        :class="$vuetify.display.mobile ? 'mt-2 mb-2' : 'ml-2'"
+                        :size="$vuetify.display.mobile ? 'x-small' : 'small'"
+                    >
+                        {{ weddingLists.length }}
                     </v-chip>
                 </v-tab>
                 <v-tab
@@ -200,6 +218,16 @@
                         <v-skeleton-loader type="list-item-two-line" />
                     </template>
                 </v-tabs-window-item>
+                <v-tabs-window-item v-if="weddingLists.length" value="wedding">
+                    <v-list>
+                        <ListCard
+                            v-for="list in weddingLists"
+                            :key="list.id"
+                            :list="list"
+                            :own-list="true"
+                        />
+                    </v-list>
+                </v-tabs-window-item>
                 <v-tabs-window-item value="saved">
                     <template v-if="!loading">
                         <v-list>
@@ -235,6 +263,7 @@
 import {
     mdiEarth,
     mdiLock,
+    mdiRing,
     mdiSortAscending,
     mdiSortDescending,
     mdiStar,
@@ -268,7 +297,16 @@ const lists = ref([]);
 const loading = ref(true);
 const quickCreateURL = ref(false);
 const savedLists = computed(() =>
-    lists.value.filter((list) => prefs.value.savedLists?.includes(list.id)),
+    lists.value.filter(
+        (list) =>
+            prefs.value.savedLists?.includes(list.id) &&
+            !(list.type === "wedding" && list.author === user.value?.id),
+    ),
+);
+const weddingLists = computed(() =>
+    lists.value.filter(
+        (list) => list.type === "wedding" && list.author === user.value?.id,
+    ),
 );
 const sorting = ref({
     typeOptions: [
@@ -282,13 +320,19 @@ const tab = ref("public");
 
 const privateLists = computed(() => {
     return lists.value.filter(
-        (list) => list.private && !prefs.value.savedLists?.includes(list.id),
+        (list) =>
+            list.type !== "wedding" &&
+            list.private &&
+            !prefs.value.savedLists?.includes(list.id),
     );
 });
 
 const publicLists = computed(() => {
     return lists.value.filter(
-        (list) => !list.private && !prefs.value.savedLists?.includes(list.id),
+        (list) =>
+            list.type !== "wedding" &&
+            !list.private &&
+            !prefs.value.savedLists?.includes(list.id),
     );
 });
 
@@ -359,16 +403,19 @@ const getLists = async () => {
         return;
     }
 
-    lists.value = listsResponse.lists;
+    lists.value = [
+        ...new Map(listsResponse.lists.map((list) => [list.id, list])).values(),
+    ];
 
     setListsCount({
         private: privateLists.value.length,
         public: publicLists.value.length,
         quotaPrivate: privateLists.value.filter(
-            (list) => list.type !== "wedding",
+            (list) => list.type === "standard",
         ).length,
-        quotaPublic: publicLists.value.filter((list) => list.type !== "wedding")
-            .length,
+        quotaPublic: publicLists.value.filter(
+            (list) => list.type === "standard",
+        ).length,
     });
 
     loading.value = false;

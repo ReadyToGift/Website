@@ -7,5 +7,6 @@
 - [x] Disable limits for items
 - [ ] Password protection
 - [x] Publication duration from the Polar product name
+- [x] Show wedding lists in own section in /lists. hide if none. show if published or not.
 - [ ] Custom domain
 - [ ] End of use export, PDF or summary

@@ -244,10 +244,10 @@ Successful payment publishes the named list for the purchased term. A full
 refund removes that purchase's publication entitlement. Each additional list
 has its own checkout and purchase record.
 
-Wedding lists include autofill.
 Set `WEDDING_MAX_SECTIONS` to change the maximum number of sections per wedding
-list (default: 12).
-Wedding lists do not use the standard item quota.
+list (default: 12). Wedding lists include autofill and do not use the standard
+item quota.
+
 You can change the limits using the following:
 
 - `FREE_TIER_PUBLIC_LIST_LIMIT`
