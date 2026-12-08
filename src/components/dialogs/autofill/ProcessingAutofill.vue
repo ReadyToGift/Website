@@ -132,6 +132,10 @@ const props = defineProps({
         required: true,
         type: String,
     },
+    listId: {
+        required: true,
+        type: String,
+    },
     url: {
         required: true,
         type: String,
@@ -154,6 +158,7 @@ const autofill = async () => {
                 credentials: "include",
                 payload: JSON.stringify({
                     itemID: props.itemID,
+                    listId: props.listId,
                     url: props.url,
                     currency: props.currency,
                 }),

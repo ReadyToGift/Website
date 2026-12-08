@@ -234,13 +234,19 @@ export const getUserLimits = async ({ user }) => {
         if (!ENABLE_BILLING) {
             return {
                 limits: getLimits([]),
+                isPro: false,
             };
         }
 
         const customer = await ensurePolarCustomer({ user });
         const customerId = customer.id;
-        const limits = await getLimitsForCustomer({ customerId });
-        return { limits };
+        const [limits, subscriptions] = await Promise.all([
+            getLimitsForCustomer({ customerId }),
+            getCustomerSubscriptions({ externalCustomerId: user.id }),
+        ]);
+        const isPro = subscriptions.some((sub) => sub.status === "active");
+
+        return { limits, isPro };
     } catch (err) {
         console.log(err);
 

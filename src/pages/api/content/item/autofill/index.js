@@ -13,10 +13,13 @@ import {
     ENABLE_BILLING,
     POLAR_ACCESS_TOKEN,
 } from "astro:env/server";
+import { eq } from "drizzle-orm";
 import { createPolar } from "@polar-sh/sdk/2026-10";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import { TidyURL } from "tidy-url";
 import { requireAuth } from "@/auth";
+import { db } from "@/db";
+import { lists } from "@/schema";
 import { getUserAutofillMeter, getUserLimits } from "@/server/billing.js";
 import { enforceRateLimit } from "@/server/rate-limit";
 import getSite from "./_modules/get-site.js";
@@ -270,7 +273,8 @@ export const POST = async (context) => {
 
         try {
             const autofillStartTime = new Date();
-            const { url, currency, itemID } = await context.request.json();
+            const { url, currency, itemID, listId } =
+                await context.request.json();
 
             const userID = user.id;
             if (!url) {
@@ -301,16 +305,26 @@ export const POST = async (context) => {
                 );
             }
 
-            const { limits } = await getUserLimits({ user });
+            const [{ limits, isPro }, list] =
+                await Promise.all([
+                    getUserLimits({ user }),
+                    listId
+                        ? db
+                              .select({ author: lists.author })
+                              .from(lists)
+                              .where(eq(lists.id, listId))
+                              .get()
+                        : Promise.resolve(null),
+                ]);
+            const isCommunityItem = !list || list.author !== userID;
 
-            let autofillEnabled = false;
-            if (limits.autofill) {
-                autofillEnabled = true;
-            }
+            let autofillEnabled = isCommunityItem
+                ? isPro && limits.autofill
+                : limits.autofill;
 
             let consumedUnits = 0;
 
-            if (ENABLE_BILLING && !autofillEnabled) {
+            if (ENABLE_BILLING && !autofillEnabled && !isCommunityItem) {
                 const autofillMeter = await getUserAutofillMeter({
                     externalCustomerId: user.id,
                 });

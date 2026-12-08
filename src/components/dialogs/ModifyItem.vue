@@ -74,7 +74,10 @@
                         :disabled="!modifiedItem.url"
                         @click="autofill"
                         v-if="
-                            limits.autofill || autofillUsage.totalAllowance > 0
+                            (billing.isPro && limits.autofill) ||
+                            (!isCommunityItem &&
+                                (limits.autofill ||
+                                    autofillUsage.totalAllowance > 0))
                         "
                     >
                         Autofill
@@ -127,6 +130,7 @@ import ImageSelector from "@/components/dialogs/ImageSelector.vue";
 import { user as userStore } from "@/stores/auth";
 import {
     autofillUsage as autofillUsageStore,
+    billing as billingStore,
     limits as limitsStore,
 } from "@/stores/billing";
 import { config } from "@/stores/config";
@@ -177,6 +181,7 @@ export default {
     data() {
         return {
             autofillUsage: useStore(autofillUsageStore),
+            billing: useStore(billingStore),
             alert: false,
             createDialog,
             dialogOpen: false,
@@ -206,6 +211,13 @@ export default {
             uploadingFile: false,
             user: useStore(userStore),
         };
+    },
+    computed: {
+        isCommunityItem() {
+            return this.item
+                ? Boolean(this.item.communityList)
+                : !this.wishlistOwner;
+        },
     },
     watch: {
         async dialogOpen(open) {
@@ -345,6 +357,7 @@ export default {
                 props: {
                     currency: this.currency,
                     itemID: this.itemID,
+                    listId: this.listId,
                     url: this.modifiedItem.url,
                 },
             });
@@ -691,6 +704,7 @@ export default {
     },
     async mounted() {
         if (this.quickCreateURL) {
+            this.listId = this.list.id;
             this.dialogOpen = false;
             this.modifiedItem.url = this.quickCreateURL;
             this.itemID = crypto.randomUUID();
