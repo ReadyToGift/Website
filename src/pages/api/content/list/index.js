@@ -559,6 +559,9 @@ export const PUT = async (context) => {
                 allowedFields.includes(key),
             ),
         );
+        // Wedding publication is controlled by the payment flow. Keep its
+        // current visibility unchanged during ordinary list edits.
+        if (existingList.type === "wedding") delete changes.private;
         if ("title" in changes)
             changes.title = sanitizeText(changes.title, MAX_TEXT_LENGTHS.title);
         if ("description" in changes)
