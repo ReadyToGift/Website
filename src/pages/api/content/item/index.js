@@ -29,6 +29,7 @@ const getItem = async (itemId) => {
             contributorName: users.name,
             listId: items.list,
             listAuthor: lists.author,
+            listType: lists.type,
             imageID: items.imageID,
         })
         .from(items)
@@ -307,12 +308,24 @@ export const PUT = async (context) => {
         }
 
         const [targetList] = await db
-            .select({ id: lists.id, author: lists.author })
+            .select({ id: lists.id, author: lists.author, type: lists.type })
             .from(lists)
             .where(eq(lists.id, targetListId));
         if (!targetList) return json({ message: "List not found" }, 404);
 
         const moving = !isCommunityItem(item) && targetListId !== item.listId;
+        if (
+            moving &&
+            (item.listType === "wedding" || targetList.type === "wedding")
+        ) {
+            return json(
+                {
+                    message:
+                        "Items cannot be moved into or out of wedding lists",
+                },
+                400,
+            );
+        }
         if (moving && targetList.author !== user.id) {
             return json({ message: "Unauthorized" }, 403);
         }

@@ -120,7 +120,11 @@
                     variant="outlined"
                     :item="item"
                     :list="list"
-                    v-if="wishlistOwner && !item.communityList"
+                    v-if="
+                        wishlistOwner &&
+                        !item.communityList &&
+                        list.type !== 'wedding'
+                    "
                     @itemLimitReached="$emit('itemLimitReached')"
                     @removeItem="$emit('removeItem', $event)"
                 />

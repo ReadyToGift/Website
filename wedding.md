@@ -1,6 +1,6 @@
 - [ ] Disable community items
 - [ ] Add included autofill
-- [ ] Disable moving in/out
+- [x] Disable moving in/out
 - [x] Add publishing checkout
   - [x] Track each list's paid orders
 - [ ] Add maximum section count

@@ -184,7 +184,8 @@ export default {
                     .filter(
                         (list) =>
                             list.author === this.user.id &&
-                            list.id !== this.list.id,
+                            list.id !== this.list.id &&
+                            list.type !== "wedding",
                     )
                     .sort(
                         (a, b) =>
