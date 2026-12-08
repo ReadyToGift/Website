@@ -1,4 +1,9 @@
 <template>
+    <WeddingHelpDialog
+        :can-manage="props.canManage"
+        :published="published"
+        :public-expiry="props.list.publicExpiry"
+    />
     <EditList
         v-if="canManage"
         :list="list"
@@ -63,6 +68,7 @@ import { mdiShare } from "@mdi/js";
 import { computed, onMounted, ref } from "vue";
 import DeleteList from "@/components/dialogs/DeleteList.vue";
 import EditList from "@/components/dialogs/EditList.vue";
+import WeddingHelpDialog from "@/components/wedding/WeddingHelpDialog.vue";
 import { getWeddingProduct } from "@/stores/billing";
 import { formatMinorCurrency } from "@/stores/currency";
 import { handleFetch } from "@/utils/handleFetch";
@@ -130,7 +136,20 @@ const checkoutLabel = computed(() => {
         price.price_currency,
     );
     const duration = `${durationMonths} ${durationMonths === 1 ? "month" : "months"}`;
-    return `${props.list.publicExpiry ? "Renew" : "Publish"} for ${amount} · ${duration}`;
+    const expiryStatus = props.list.publicExpiry
+        ? `${
+              new Date(props.list.publicExpiry).getTime() <= Date.now()
+                  ? "Expired"
+                  : "Expires"
+          } ${expiryLabel.value}`
+        : null;
+    return [
+        `${props.list.publicExpiry ? "Renew" : "Publish"} for ${amount}`,
+        duration,
+        expiryStatus,
+    ]
+        .filter(Boolean)
+        .join(" - ");
 });
 const expiryLabel = computed(() =>
     new Date(props.list.publicExpiry).toLocaleDateString("en-GB", {
