@@ -269,9 +269,10 @@
                 :prepend-icon="mdiPlus"
                 color="primary"
                 variant="outlined"
+                :disabled="draftSections.length >= maxSections"
                 @click="addSection"
             >
-                Add section
+                Add section ({{ draftSections.length }}/{{ maxSections }})
             </v-btn>
         </template>
     </section>
@@ -295,7 +296,11 @@ import {
     normalizeFocus,
 } from "@/utils/weddingFocus";
 
-defineProps({
+const props = defineProps({
+    maxSections: {
+        required: true,
+        type: Number,
+    },
     saveError: {
         default: "",
         type: String,
@@ -366,6 +371,7 @@ const discard = () => {
 };
 
 const addSection = () => {
+    if (draftSections.value.length >= props.maxSections) return;
     draftSections.value.push({
         id: crypto.randomUUID(),
         text: "",

@@ -1,9 +1,9 @@
 - [ ] Disable community items
-- [ ] Add included autofill
+- [x] Add included autofill
 - [x] Disable moving in/out
 - [x] Add publishing checkout
   - [x] Track each list's paid orders
-- [ ] Add maximum section count
+- [x] Add maximum section count
 - [ ] Disable limits for items
 - [ ] Password protection
 - [x] Publication duration from the Polar product name

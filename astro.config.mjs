@@ -143,6 +143,11 @@ export default defineConfig({
                 access: "secret",
                 default: -1,
             }),
+            WEDDING_MAX_SECTIONS: envField.number({
+                context: "server",
+                access: "secret",
+                default: 12,
+            }),
             FREE_TIER_ENABLE_AUTOFILL: envField.boolean({
                 context: "server",
                 access: "secret",

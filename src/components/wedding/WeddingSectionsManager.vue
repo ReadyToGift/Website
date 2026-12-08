@@ -4,6 +4,7 @@
             v-model:sections="sections"
             :saving="saving"
             :save-error="saveError"
+            :max-sections="maxSections"
             @save="saveSections"
         >
             <template #management-actions>
@@ -31,6 +32,10 @@ const props = defineProps({
     list: {
         required: true,
         type: Object,
+    },
+    maxSections: {
+        required: true,
+        type: Number,
     },
 });
 

@@ -1,3 +1,4 @@
+import { WEDDING_MAX_SECTIONS } from "astro:env/server";
 import { and, count, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { requireAuth } from "@/auth";
 import { user as users } from "@/auth-schema";
@@ -603,6 +604,21 @@ export const PUT = async (context) => {
                     : null;
         const newSectionImageIDs = [];
         if ("weddingSections" in changes) {
+            if (
+                existingList.type !== "wedding" ||
+                !Array.isArray(changes.weddingSections) ||
+                changes.weddingSections.length > WEDDING_MAX_SECTIONS
+            ) {
+                return new Response(
+                    JSON.stringify({
+                        message: `Wedding lists can have up to ${WEDDING_MAX_SECTIONS} sections`,
+                    }),
+                    {
+                        status: 400,
+                        headers: { "Content-Type": "application/json" },
+                    },
+                );
+            }
             const sectionTypes = new Set([
                 "text",
                 "image",
@@ -650,9 +666,7 @@ export const PUT = async (context) => {
 
             const normalizedSections = [];
             try {
-                for (const section of Array.isArray(changes.weddingSections)
-                    ? changes.weddingSections.slice(0, 50)
-                    : []) {
+                for (const section of changes.weddingSections) {
                     if (!sectionTypes.has(section?.type)) continue;
                     const id =
                         sanitizeText(section.id, 64) || crypto.randomUUID();

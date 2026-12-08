@@ -1,5 +1,5 @@
 ---
-import { ENABLE_BILLING } from "astro:env/server";
+import { ENABLE_BILLING, WEDDING_MAX_SECTIONS } from "astro:env/server";
 import "@fontsource/libertinus-serif-display/latin-400.css";
 import "@fontsource/luxurious-script/latin-400.css";
 import "@fontsource-variable/lora/wght.css";
@@ -177,6 +177,7 @@ const editableList = {
                 <WeddingSectionsManager
                     list={editableList}
                     billingEnabled={ENABLE_BILLING}
+                    maxSections={WEDDING_MAX_SECTIONS}
                     client:only="vue"
                 />
             ) : (
