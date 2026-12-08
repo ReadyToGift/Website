@@ -98,14 +98,11 @@
                         {{ list.authorName }}
                     </v-chip>
                     <v-chip
-                        v-if="list.type === 'wedding'"
-                        :prepend-icon="mdiRing"
-                        color="white"
-                        class="text-black"
-                        variant="flat"
+                        v-if="list.type === 'wedding' && ownList"
+                        variant="outlined"
                         rounded
                     >
-                        Wedding
+                        {{ isListPublic(list) ? "Published" : "Draft" }}
                     </v-chip>
                     <v-chip
                         :prepend-icon="mdiFileDocumentMultiple"
@@ -237,7 +234,6 @@ import {
     mdiFileDocumentMultiple,
     mdiInvoiceList,
     mdiLock,
-    mdiRing,
     mdiUpdate,
 } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
@@ -258,6 +254,7 @@ import { limits as limitsStore } from "@/stores/billing";
 import { config as configStore } from "@/stores/config";
 import { formatter as currencyFormatter } from "@/stores/currency";
 import { $prefs } from "@/stores/prefs";
+import { isListPublic } from "@/utils/weddingPublication";
 import DeleteList from "./dialogs/DeleteList.vue";
 import EditList from "./dialogs/EditList.vue";
 

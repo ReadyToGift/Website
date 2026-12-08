@@ -128,7 +128,7 @@
                 <v-tab
                     v-if="weddingLists.length"
                     value="wedding"
-                    :prepend-icon="mdiRing"
+                    :prepend-icon="mdiHeart"
                     :disabled="!!quickCreateURL"
                 >
                     Wedding {{ $vuetify.display.mobile ? "" : "Lists" }}
@@ -263,7 +263,7 @@
 import {
     mdiEarth,
     mdiLock,
-    mdiRing,
+    mdiHeart,
     mdiSortAscending,
     mdiSortDescending,
     mdiStar,
