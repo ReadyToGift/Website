@@ -200,8 +200,10 @@ watch(
     () => list.value?.type,
     (type) => {
         if (type === "wedding") {
-            list.value.private = true;
-            list.value.spoilSurprises = false;
+            if (!props.isExisting) {
+                list.value.private = true;
+                list.value.spoilSurprises = false;
+            }
             list.value.primaryFont = normalizeWeddingFont(
                 list.value.primaryFont,
                 DEFAULT_WEDDING_PRIMARY_FONT,
