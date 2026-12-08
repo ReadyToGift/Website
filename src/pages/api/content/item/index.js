@@ -155,12 +155,18 @@ export const POST = async (context) => {
             .where(eq(lists.id, listId));
         if (!list) return json({ message: "List not found" }, 404);
 
-        const communityItem = Boolean(communityList && contributorId);
+        const communityItem = Boolean(communityList);
         if (communityItem && list.type === "wedding") {
             return json(
                 { message: "Wedding lists do not support community items" },
                 400,
             );
+        }
+        if (
+            communityItem &&
+            (communityList !== listId || contributorId !== user.id)
+        ) {
+            return json({ message: "Invalid community item" }, 400);
         }
         if (communityItem && list.private) {
             return json(
@@ -191,11 +197,10 @@ export const POST = async (context) => {
                 .insert(items)
                 .values({
                     communityList: communityList || null,
-                    contributor: contributorId || null,
+                    contributor: communityItem ? user.id : null,
                     description: cleanDescription || null,
                     displayPrice: Boolean(displayPrice),
-                    allowContributions:
-                        !communityItem && allowContributions,
+                    allowContributions: !communityItem && allowContributions,
                     image:
                         image && isSafeHttpUrl(image)
                             ? sanitizeText(image, MAX_TEXT_LENGTHS.url)

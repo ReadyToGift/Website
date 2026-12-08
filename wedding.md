@@ -1,4 +1,4 @@
-- [ ] Disable community items
+- [x] Disable community items
 - [x] Add included autofill
 - [x] Disable moving in/out
 - [x] Add publishing checkout
