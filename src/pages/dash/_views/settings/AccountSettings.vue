@@ -118,6 +118,7 @@ import MFA from "@/components/account/mfa/MFA.vue";
 import UpdateAccountField from "@/components/account/UpdateAccountField.vue";
 import { authClient, refreshSession, user as userStore } from "@/stores/auth";
 import { create as createDialog } from "@/stores/dialogs";
+import { getVersionedAvatarPath } from "@/utils/avatar-url";
 
 const user = useStore(userStore);
 const fileInput = ref(null);
@@ -128,7 +129,7 @@ const savingProfilePicture = ref(false);
 
 const profilePicture = computed(() => {
     if (!user.value) return "";
-    return `/api/avatar/${user.value.id}?v=${encodeURIComponent(user.value.updatedAt || "")}`;
+    return getVersionedAvatarPath(user.value);
 });
 
 const openFilePicker = () => fileInput.value?.click();

@@ -11,6 +11,7 @@ import * as schema from "@/auth-schema";
 import { db } from "@/db";
 import { deleteCache, getCache, setCache } from "@/server/cache";
 import { waitUntil } from "@/server/platform";
+import { getVersionedAvatarPath } from "@/utils/avatar-url";
 import { sendEmail } from "@/utils/email/index";
 
 import {
@@ -89,6 +90,20 @@ export const createAuth = ({
         oauthProvider({
             loginPage: "/dash/login",
             consentPage: "/dash/consent",
+            customUserInfoClaims: ({ user, scopes, jwt, requestedClaims }) => {
+                if (
+                    !scopes.includes("profile") &&
+                    !requestedClaims.includes("picture")
+                ) {
+                    return {};
+                }
+
+                const picture = new URL(
+                    getVersionedAvatarPath(user, { png: true }),
+                    jwt.iss,
+                );
+                return { picture: picture.href };
+            },
             clientPrivileges: ({ action, user }) =>
                 action !== "configure-client-credentials-scopes" &&
                 isOAuthAdmin(user),

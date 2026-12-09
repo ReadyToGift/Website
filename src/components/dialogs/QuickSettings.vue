@@ -6,7 +6,7 @@
         <v-card>
             <v-list v-if="user">
                 <v-list-item
-                    :prepend-avatar="`/api/avatar/${user.id}?v=${encodeURIComponent(user.updatedAt || '')}`"
+                    :prepend-avatar="getVersionedAvatarPath(user)"
                     :subtitle="user.name ? user.email : null"
                     :title="user.name || user.email"
                 />
@@ -87,6 +87,7 @@ import { useStore } from "@nanostores/vue";
 import { ref } from "vue";
 import { user as authUser } from "@/stores/auth";
 import { $prefs, updatePrefs as updateUserPrefs } from "@/stores/prefs";
+import { getVersionedAvatarPath } from "@/utils/avatar-url";
 
 const prefs = useStore($prefs);
 const newUserPrefs = ref(Object.assign({}, prefs.value));

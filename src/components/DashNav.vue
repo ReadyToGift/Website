@@ -8,7 +8,7 @@
         >
             <v-list v-if="user">
                 <v-list-item
-                    :prepend-avatar="`/api/avatar/${user.id}?v=${encodeURIComponent(user.updatedAt || '')}`"
+                    :prepend-avatar="getVersionedAvatarPath(user)"
                     :title="user.name || user.email"
                     :subtitle="user.email"
                 />
@@ -161,6 +161,7 @@ import {
 
 import { logOut as logOutUser, user as userStore } from "@/stores/auth";
 import { $prefs } from "@/stores/prefs";
+import { getVersionedAvatarPath } from "@/utils/avatar-url";
 import QuickSettings from "./dialogs/QuickSettings.vue";
 
 const prefs = useStore($prefs);
@@ -203,6 +204,7 @@ export default {
         };
     },
     methods: {
+        getVersionedAvatarPath,
         logIn() {
             this.loadingLoginLogout = true;
             const currentPath =
