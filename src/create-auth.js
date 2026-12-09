@@ -1,15 +1,18 @@
+import { oauthProvider } from "@better-auth/oauth-provider";
 import { passkey } from "@better-auth/passkey";
 import { checkout, polar, portal, usage } from "@polar-sh/better-auth";
 import { createPolarCore } from "@polar-sh/sdk/2026-10";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { magicLink, twoFactor } from "better-auth/plugins";
+import { jwt, magicLink, twoFactor } from "better-auth/plugins";
+import { and, eq, gt } from "drizzle-orm";
 import * as schema from "@/auth-schema";
 import { db } from "@/db";
 import { deleteCache, getCache, setCache } from "@/server/cache";
 import { waitUntil } from "@/server/platform";
 import { sendEmail } from "@/utils/email/index";
+
 import {
     MAX_AVATAR_BYTES,
     MAX_TEXT_LENGTHS,
@@ -24,6 +27,7 @@ export const createAuth = ({
     betterAuthSecret,
     polarAccessToken,
     polarProProductId,
+    isOAuthAdmin = () => false,
 }) => {
     if (!betterAuthSecret) throw new Error("Missing BETTER_AUTH_SECRET");
 
@@ -81,6 +85,14 @@ export const createAuth = ({
                 requireSession: true,
             },
         }),
+        jwt({ disableSettingJwtHeader: true }),
+        oauthProvider({
+            loginPage: "/dash/login",
+            consentPage: "/dash/consent",
+            clientPrivileges: ({ action, user }) =>
+                action !== "configure-client-credentials-scopes" &&
+                isOAuthAdmin(user),
+        }),
     ];
 
     if (enableBilling) {
@@ -112,6 +124,7 @@ export const createAuth = ({
     return betterAuth({
         appName: "Readyto.gift",
         secret: betterAuthSecret,
+        disabledPaths: ["/token"],
         advanced: {
             ...(waitUntil && {
                 backgroundTasks: {
@@ -247,6 +260,7 @@ export const createAuth = ({
             },
         },
         session: {
+            storeSessionInDatabase: true,
             expiresIn: 60 * 60 * 24 * 30, // 30 days
             updateAge: 60 * 60 * 24, // 1 day
         },

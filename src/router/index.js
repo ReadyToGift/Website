@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { getCurrentUser } from "@/stores/auth";
+import { checkOAuthAdmin, getCurrentUser } from "@/stores/auth";
 import { config } from "@/stores/config";
 
 let clientRouter;
@@ -26,6 +26,11 @@ if (!import.meta.env.SSR) {
                 meta: { requiresAuth: false },
             },
             {
+                path: "/dash/consent",
+                component: () => import("@/pages/dash/_views/ConsentPage.vue"),
+                meta: { requiresAuth: true },
+            },
+            {
                 path: "/dash/register",
                 component: () => import("@/pages/dash/_views/RegisterPage.vue"),
                 meta: { requiresAuth: false },
@@ -38,11 +43,21 @@ if (!import.meta.env.SSR) {
             {
                 path: "/dash/settings/account",
                 component: () => import("@/pages/dash/_views/SettingsPage.vue"),
-                meta: { requiresAuth: true },
+                meta: { requiresAuth: true, settingsTab: "account" },
+            },
+            {
+                path: "/dash/settings/oidc",
+                component: () => import("@/pages/dash/_views/SettingsPage.vue"),
+                meta: {
+                    requiresAuth: true,
+                    requiresOAuthAdmin: true,
+                    settingsTab: "oidc",
+                },
             },
             {
                 path: "/dash/about",
                 component: () => import("@/pages/dash/_views/SettingsPage.vue"),
+                meta: { settingsTab: "about" },
             },
             {
                 path: "/dash/recovery/start",
@@ -76,7 +91,7 @@ if (!import.meta.env.SSR) {
             config.get().enableBilling && {
                 path: "/dash/settings/billing",
                 component: () => import("@/pages/dash/_views/SettingsPage.vue"),
-                meta: { requiresAuth: true },
+                meta: { requiresAuth: true, settingsTab: "billing" },
             },
         ].filter(Boolean),
     });
@@ -90,8 +105,14 @@ if (!import.meta.env.SSR) {
                     query: { redirect: encodeURIComponent(to.fullPath) },
                 });
             }
+            if (
+                to.meta.requiresOAuthAdmin &&
+                !(await checkOAuthAdmin(currentUser))
+            ) {
+                return next("/dash/settings/account");
+            }
         } else if (to.meta?.requiresAuth === false) {
-            if (currentUser) {
+            if (currentUser && to.path !== "/dash/login") {
                 return next("/dash/lists");
             }
         }

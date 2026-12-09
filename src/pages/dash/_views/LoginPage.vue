@@ -51,15 +51,17 @@
             </v-form>
         </div>
         <div v-if="emailStep" class="magic-link-login">
-            <v-divider class="my-2">or</v-divider>
-            <v-btn
-                color="secondary"
-                variant="outlined"
-                :loading="magicLinkLoading"
-                @click="magicLinkLogin"
-            >
-                Email me a sign-in link
-            </v-btn>
+            <template v-if="!isOAuthAuthorization">
+                <v-divider class="my-2">or</v-divider>
+                <v-btn
+                    color="secondary"
+                    variant="outlined"
+                    :loading="magicLinkLoading"
+                    @click="magicLinkLogin"
+                >
+                    Email me a sign-in link
+                </v-btn>
+            </template>
             <v-btn variant="text" @click="resetEmailStep"
                 >Use a different email</v-btn
             >
@@ -93,7 +95,7 @@
 
 <script setup>
 import { mdiAlert, mdiKey } from "@mdi/js";
-import { onMounted, ref, shallowRef } from "vue";
+import { computed, onMounted, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 import { authClient, refreshSession } from "@/stores/auth";
 import { createTOTPChallengeDialog } from "@/stores/mfa";
@@ -114,6 +116,12 @@ const password = ref("");
 const emailStep = ref(false);
 const magicLinkLoading = ref(false);
 const passkeyLoading = ref(false);
+const isOAuthAuthorization = computed(() =>
+    Boolean(
+        router.currentRoute.value.query.sig ||
+            router.currentRoute.value.query.ba_param,
+    ),
+);
 
 const preloadPasskey = async () => {
     if (
@@ -127,7 +135,7 @@ const preloadPasskey = async () => {
         const { error } = await authClient.signIn.passkey({ autoFill: true });
         if (!error) {
             await refreshSession();
-            await router.push(props.redirect);
+            if (!isOAuthAuthorization.value) await router.push(props.redirect);
         }
     } catch (error) {
         // Conditional UI is optional; browsers can reject the request when
@@ -187,7 +195,7 @@ const passkeyLogin = async () => {
     }
 
     await refreshSession();
-    await router.push(props.redirect);
+    if (!isOAuthAuthorization.value) await router.push(props.redirect);
 };
 
 const passwordLogin = async () => {
@@ -226,12 +234,12 @@ const passwordLogin = async () => {
             return;
         }
         await refreshSession();
-        window.location.assign(props.redirect);
+        if (!isOAuthAuthorization.value) window.location.assign(props.redirect);
         return;
     }
 
     await refreshSession();
-    await router.push(props.redirect);
+    if (!isOAuthAuthorization.value) await router.push(props.redirect);
 };
 
 const magicLinkLogin = async () => {

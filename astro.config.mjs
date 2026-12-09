@@ -90,6 +90,11 @@ export default defineConfig({
                 access: "secret",
                 default: domain,
             }),
+            OAUTH_ADMIN_EMAILS: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
             TRUSTED_PROXY_HEADERS: envField.boolean({
                 context: "server",
                 access: "secret",

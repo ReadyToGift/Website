@@ -1,6 +1,16 @@
 import { cache } from "@/server/platform";
 
 const fallbackCache = new Map();
+const isAuthCacheKey = (key) => key.startsWith("auth:");
+
+const logCacheError = (operation, key, error) => {
+    if (isAuthCacheKey(key)) {
+        // Storage errors can include the key and the cached payload.
+        console.error(`Error ${operation} auth cache`);
+        return;
+    }
+    console.error(`Error ${operation} cache:`, error);
+};
 
 export const setCache = async (key, value, ttl) => {
     try {
@@ -13,9 +23,9 @@ export const setCache = async (key, value, ttl) => {
         } else {
             fallbackCache.set(key, serialized);
         }
-        console.log(`Set ${key} in cache`);
+        if (!isAuthCacheKey(key)) console.log(`Set ${key} in cache`);
     } catch (err) {
-        console.error("Error setting cache:", err);
+        logCacheError("setting", key, err);
     }
 };
 
@@ -33,15 +43,15 @@ export const getCache = async (key) => {
 
             if (value.exp <= Date.now()) {
                 value = null;
-                console.log(`${key} expired`);
+                if (!isAuthCacheKey(key)) console.log(`${key} expired`);
                 if (fallbackCache.has(key)) fallbackCache.delete(key);
             } else {
-                console.log(`Got ${key} from cache`);
+                if (!isAuthCacheKey(key)) console.log(`Got ${key} from cache`);
                 return value.data;
             }
         }
     } catch (err) {
-        console.error("Error getting cache:", err);
+        logCacheError("getting", key, err);
         return null;
     }
 };
@@ -54,6 +64,6 @@ export const deleteCache = async (key) => {
             fallbackCache.delete(key);
         }
     } catch (err) {
-        console.error("Error deleting cache:", err);
+        logCacheError("deleting", key, err);
     }
 };
