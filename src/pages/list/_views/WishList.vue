@@ -110,20 +110,25 @@
                 </v-alert>
             </div>
         </div>
-        <div class="add-item-fab">
-            <ModifyItem
-                :list="list"
-                :currency="list.currency"
-                :quickCreateURL="quickCreateURL"
-                :wishlistOwner="wishlistOwner"
-                :itemLimitReached="itemLimitReached"
-                @itemLimitReached="itemLimitReachedDialog"
-                @unsetQuickCreateURL="resetQuickCreateURL"
-                @newItem="addItem"
-                @updateList="updateList"
-                v-if="user"
-            />
-        </div>
+        <Teleport
+            to="#app-floating-create-actions"
+            :disabled="!appConfig.quackbackUrl"
+            defer
+        >
+            <div v-if="user" class="add-item-fab">
+                <ModifyItem
+                    :list="list"
+                    :currency="list.currency"
+                    :quickCreateURL="quickCreateURL"
+                    :wishlist-owner="wishlistOwner"
+                    :item-limit-reached="itemLimitReached"
+                    @itemLimitReached="itemLimitReachedDialog"
+                    @unsetQuickCreateURL="resetQuickCreateURL"
+                    @newItem="addItem"
+                    @updateList="updateList"
+                />
+            </div>
+        </Teleport>
     </template>
     <NotFound v-else />
 </template>
@@ -177,6 +182,7 @@ export default {
     data() {
         return {
             addToHistory,
+            appConfig: useStore(config),
             communityItems: [],
             currencyFormatter,
             createDialog,

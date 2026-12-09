@@ -11,6 +11,7 @@ import {
     UMAMI_ID,
     UMAMI_URL,
 } from "astro:env/server";
+import { getQuackbackUrl, quackbackSsoEnabled } from "@/server/quackback";
 import { localImageBaseUrl } from "@/storage";
 
 export const prerender = false;
@@ -29,6 +30,8 @@ export const GET = () =>
             umamiId: UMAMI_ID ?? null,
             umamiDomains: UMAMI_DOMAINS ?? null,
             sentryDsn: SENTRY_DSN ?? null,
+            quackbackUrl: getQuackbackUrl(),
+            quackbackSsoEnabled,
         }),
         {
             status: 200,

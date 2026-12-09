@@ -228,6 +228,9 @@ importers:
       '@polar-sh/sdk':
         specifier: 1.0.2
         version: 1.0.2
+      '@quackback/widget':
+        specifier: ^0.1.6
+        version: 0.1.6(react@19.3.1)
       '@sentry/astro':
         specifier: ^10.78.0
         version: 10.78.0(@opentelemetry/core@2.12.0(@opentelemetry/api@1.9.1))(astro@7.4.7(@types/node@26.6.6)(esbuild@0.28.2)(sass@1.107.1)(tsx@4.23.15)(yaml@2.9.1))(rollup@4.67.5)(supports-color@10.2.2)
@@ -1733,6 +1736,14 @@ packages:
 
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
+
+  '@quackback/widget@0.1.6':
+    resolution: {integrity: sha512-ymaDYjyN4RCvn5n8SvQJv4Mrww3RKGRZIZAd4t7jIDHpgCSD3k9Aph8rvuhjEgRRP/S6JptElycAxlBCbh8M5A==}
+    peerDependencies:
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@redis/bloom@6.3.1':
     resolution: {integrity: sha512-dpF9j2yJDoPzSCaZn0MSB3xzmnXQVJeTSAWJcQVcgbmluwhpFeemmII0cF1t+WYfoVS+shEFq79+MmUItgzJLg==}
@@ -5548,6 +5559,10 @@ snapshots:
       supports-color: 10.2.2
 
   '@poppinss/exception@1.2.3': {}
+
+  '@quackback/widget@0.1.6(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
 
   '@redis/bloom@6.3.1(@redis/client@6.3.1(@opentelemetry/api@1.9.1))':
     dependencies:

@@ -102,6 +102,8 @@ You can make use of the `FREE_TIER` limits to add limitations for users.
 | `AUTOFILL_PROXY_COUNTRY_PREFIX` | Optional country suffix used by the proxy provider.                         |
 | `AUTOFILL_PROXY_HOST`           | Optional proxy host.                                                        |
 | `AUTOFILL_PROXY_ATTEMPTS`       | Number of autofill proxy attempts; defaults to `3`.                         |
+| `QUACKBACK_URL`                 | Workspace URL, e.g. `https://feedback.example.com`. Unset by default.       |
+| `QUACKBACK_SECRET`              | Optional server-side widget signing secret for identifying signed-in users. |
 
 Cloudflare deployments use the bindings in `wrangler.jsonc` for D1, KV, and R2. The `CLOUDFLARE_*` account, database, bucket, and API token variables below are used by the migration and maintenance scripts rather than by the deployed Worker itself.
 

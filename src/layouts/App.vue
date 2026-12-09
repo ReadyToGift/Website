@@ -54,6 +54,19 @@
                 </div>
             </v-snackbar>
         </v-main>
+        <div v-show="appConfig.quackbackUrl" class="floating-actions-space">
+            <div class="floating-actions">
+                <QuackbackFab
+                    v-if="appConfig.quackbackUrl"
+                    :instance-url="appConfig.quackbackUrl"
+                    :sso-enabled="appConfig.quackbackSsoEnabled"
+                />
+                <div
+                    id="app-floating-create-actions"
+                    class="floating-create-actions"
+                />
+            </div>
+        </div>
         <SiteFooter />
     </v-app>
 </template>
@@ -74,9 +87,11 @@ import "vuetify/styles";
 import "@/assets/main.scss";
 import DashNav from "@/components/DashNav.vue";
 import GlobalDialogs from "@/components/GlobalDialogs.vue";
+import QuackbackFab from "@/components/QuackbackFab.vue";
 import SiteFooter from "@/components/SiteFooter.vue";
 import { init as initAuth, user as userStore } from "@/stores/auth";
 import { init as initBilling } from "@/stores/billing";
+import { config } from "@/stores/config";
 import { $prefs } from "@/stores/prefs";
 import { appInstalled, deferredPrompt } from "@/stores/pwa";
 import {
@@ -87,6 +102,7 @@ import {
 
 const loading = ref(true);
 
+const appConfig = useStore(config);
 const prefs = useStore($prefs);
 const router = useRouter();
 const user = useStore(userStore);
@@ -256,6 +272,62 @@ nav a:first-of-type {
 
         padding: 1rem 0;
         margin-top: 1rem;
+    }
+}
+:global(:root) {
+    --floating-actions-right: max(3rem, env(safe-area-inset-right));
+    --floating-actions-bottom: max(
+        3.5rem,
+        calc(1.5rem + env(safe-area-inset-bottom))
+    );
+    --floating-actions-clearance: 4.25rem;
+    --floating-panel-bottom: calc(
+        var(--floating-actions-bottom) +
+        var(--floating-actions-clearance)
+    );
+}
+
+@media (max-width: 768px) {
+    :global(:root) {
+        --floating-actions-right: max(5vw, 1rem, env(safe-area-inset-right));
+    }
+}
+
+.floating-actions-space {
+    flex: none;
+    height: var(--floating-actions-clearance);
+}
+
+.floating-actions {
+    position: fixed;
+    right: var(--floating-actions-right);
+    bottom: var(--floating-actions-bottom);
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.floating-create-actions {
+    display: contents;
+}
+
+.floating-actions:has(> .floating-create-actions > *) :deep(.quackback-fab) {
+    width: 3rem;
+    height: 3rem;
+}
+
+@media (min-width: 640px) {
+    /* Keep the expanded panel above both buttons even if the workspace
+       configures its launcher on the left. */
+    :global(.quackback-panel.quackback-widget-iframe-wrapper) {
+        left: auto;
+        right: var(--floating-actions-right);
+        bottom: var(--floating-panel-bottom);
+        max-width: calc(100vw - var(--floating-actions-right) - 1rem);
+        max-height: calc(100dvh - var(--floating-panel-bottom) - 1rem);
+        transform-origin: bottom right;
+        z-index: 1900;
     }
 }
 </style>

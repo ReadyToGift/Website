@@ -155,6 +155,16 @@ export default defineConfig({
                 access: "secret",
                 default: false,
             }),
+            QUACKBACK_URL: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
+            QUACKBACK_SECRET: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
 
             BETTER_AUTH_SECRET: envField.string({
                 context: "server",
