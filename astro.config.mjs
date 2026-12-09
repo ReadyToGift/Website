@@ -48,6 +48,8 @@ const buildCommit =
     })();
 const buildDate = new Date().toISOString();
 
+const port = process.env.PORT || 4321;
+
 // https://astro.build/config
 export default defineConfig({
     site: `https://${domain}`,
@@ -61,6 +63,10 @@ export default defineConfig({
 
     devToolbar: {
         enabled: false,
+    },
+
+    server: {
+        port: Number(port),
     },
 
     security: allowedDomains.length
@@ -261,6 +267,9 @@ export default defineConfig({
 
     vite: {
         plugins: [...vuetifyPlugins],
+        server: {
+            allowedHosts: [...new Set([domain, ...allowedDomains])],
+        },
         optimizeDeps: {
             exclude: ["vuetify", "vite-plugin-vuetify"],
         },

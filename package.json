@@ -13,6 +13,7 @@
         "astro": "astro",
         "op:cf": "op --account my.1password.eu run --no-masking --env-file=\"./1password.cloudflare.env\" -- pnpm",
         "op": "op --account my.1password.eu run --no-masking --env-file=\"./1password.env\" -- pnpm",
+        "tunnel": "op --account my.1password.eu run --no-masking --env-file=\"./1password.tunnel.env\" -- bash tunnel.sh",
         "make:lists-public-read": "node scripts/make-items-public-read.js",
         "db:migrate:appwrite": "node scripts/migrate-appwrite-to-d1.js",
         "email:migration": "node scripts/send-migration-email.js",
