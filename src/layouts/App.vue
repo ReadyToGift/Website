@@ -251,6 +251,13 @@ onUnmounted(stopVersionCheck);
     z-index: 900;
 }
 
+:global(:root .quackback-panel.quackback-widget-iframe-wrapper) {
+    border: 1px solid #aac4ff;
+    box-shadow:
+        0 0 0 1px rgb(0 0 0 / 0.22),
+        0 0.75rem 2rem rgb(0 0 0 / 0.3);
+}
+
 .v-application:has(.desktop-header) .floating-actions {
     right: max(1.5rem, calc((100vw - var(--section-width)) / 2));
     bottom: 1.5rem;
@@ -273,7 +280,6 @@ onUnmounted(stopVersionCheck);
         )
     );
     border-radius: 0.75rem;
-    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.3);
     opacity: 0;
     transform: none;
     transition:
