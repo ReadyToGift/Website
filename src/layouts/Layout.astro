@@ -5,13 +5,18 @@ const {
     url = Astro.url.href,
     image = new URL("/web-app-manifest-512x512.png", Astro.url).href,
 } = Astro.props;
+const initialDarkMode = Astro.locals.user?.darkMode === true;
+const initialThemeColor = initialDarkMode ? "#111318" : "#F9F9FF";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-initial-dark-mode={String(initialDarkMode)}>
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        >
         <title>{title}</title>
         <meta name="description" content={description}>
         <meta property="og:type" content="website">
@@ -24,7 +29,11 @@ const {
         <meta name="twitter:description" content={description}>
         <meta name="twitter:image" content={image}>
         <meta name="apple-mobile-web-app-title" content="ReadyTo.Gift">
-        <meta name="theme-color" content="#F9F9FF">
+        <meta
+            name="apple-mobile-web-app-status-bar-style"
+            content="black-translucent"
+        >
+        <meta name="theme-color" content={initialThemeColor}>
         <link rel="manifest" href="/site.webmanifest">
         <link
             rel="icon"
@@ -225,7 +234,9 @@ const {
             media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
         >
     </head>
-    <body>
+    <body
+        style={`background-color: ${initialThemeColor}; color: ${initialDarkMode ? "#F9F9FF" : "#111318"};`}
+    >
         <slot />
     </body>
 </html>

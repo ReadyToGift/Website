@@ -27,8 +27,8 @@
             "purpose": "maskable"
         }
     ],
-    "theme_color": "#F9F9FF",
-    "background_color": "#F9F9FF",
+    "theme_color": "#405F91",
+    "background_color": "#111318",
     "display": "standalone",
     "scope": "/",
     "start_url": "/dash/lists",
