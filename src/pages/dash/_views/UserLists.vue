@@ -10,6 +10,7 @@
                 </template>
                 <template v-if="!savedOnly" v-slot:append>
                     <CreateList
+                        ref="createListDialog"
                         @createList="createList"
                         :private="tab === 'private'"
                     />
@@ -216,6 +217,7 @@ import PWAPrompt from "@/components/PWAPrompt.vue";
 import { user as userStore } from "@/stores/auth";
 import { limits as limitsStore } from "@/stores/billing";
 import { create as createDialog } from "@/stores/dialogs";
+import { quickAction } from "@/stores/quickActions";
 import { $prefs, updatePrefs as updateUserPrefs } from "@/stores/prefs";
 import {
     setCount as setListsCount,
@@ -234,11 +236,13 @@ const prefs = useStore($prefs);
 const user = useStore(userStore);
 const limits = useStore(limitsStore);
 const userLists = useStore(userListsStore);
+const pendingQuickAction = useStore(quickAction);
 
 const newUserPrefs = ref($prefs.get());
 
 const lists = ref([]);
 const loading = ref(true);
+const createListDialog = ref(null);
 const quickCreateURL = computed(() => {
     if (props.savedOnly) return null;
 
@@ -250,6 +254,14 @@ const quickCreateURL = computed(() => {
         .join(" ")
         .match(validation.urlRegex)?.[0];
 });
+
+watch(pendingQuickAction, (request) => {
+    if (request?.type !== "create-list" || props.savedOnly) return;
+
+    quickAction.set(null);
+    createListDialog.value?.openDialog();
+});
+
 const savedLists = computed(() =>
     lists.value.filter((list) => prefs.value.savedLists?.includes(list.id)),
 );

@@ -116,15 +116,12 @@
             :disabled="$vuetify.display.mobile && !appConfig.quackbackUrl"
             defer
         >
-            <div
-                :class="{
-                    'add-item-fab':
-                        $vuetify.display.mobile && !appConfig.quackbackUrl,
-                }"
-            >
+            <div :class="{ 'add-item-fab': !$vuetify.display.mobile }">
                 <ModifyItem
+                    ref="modifyItemDialog"
                     :list="list"
                     :currency="list.currency"
+                    :hide-activator="$vuetify.display.mobile"
                     :quickCreateURL="quickCreateURL"
                     :wishlist-owner="wishlistOwner"
                     :item-limit-reached="itemLimitReached"
@@ -164,6 +161,7 @@ import {
 import { config } from "@/stores/config";
 import { formatter as currencyFormatter } from "@/stores/currency";
 import { create as createDialog } from "@/stores/dialogs";
+import { quickAction as quickActionStore } from "@/stores/quickActions";
 import { $prefs, addToHistory, removeFromHistory } from "@/stores/prefs";
 import {
     setCount as setListCount,
@@ -347,6 +345,17 @@ export default {
         },
     },
     methods: {
+        openPendingQuickAction(request = quickActionStore.get()) {
+            if (
+                request?.type !== "create-item" ||
+                !this.$refs.modifyItemDialog
+            ) {
+                return;
+            }
+
+            quickActionStore.set(null);
+            this.$refs.modifyItemDialog.openDialog();
+        },
         resetQuickCreateURL() {
             const { quickCreateURL, ...remainingQueries } = Object.fromEntries(
                 new URLSearchParams(window.location.search),
@@ -715,6 +724,7 @@ export default {
                 this.fulfillments = listData.fulfillments;
                 this.communityItems = listData.communityItems;
                 window.document.title = `${this.list.title} - ReadyTo.Gift`;
+                this.$nextTick(() => this.openPendingQuickAction());
 
                 this.addToHistory({
                     author: this.list.author,
@@ -789,6 +799,10 @@ export default {
         if (import.meta.env.SSR) return;
     },
     async mounted() {
+        this.quickActionUnsubscribe = quickActionStore.subscribe((request) => {
+            this.openPendingQuickAction(request);
+        });
+
         const route = this.$route;
         const { listId } = route.params;
         if (!this.list) {
@@ -813,6 +827,9 @@ export default {
             }
         }
         this.quickCreateURL = route.query.quickCreateURL || null;
+    },
+    beforeUnmount() {
+        this.quickActionUnsubscribe?.();
     },
 };
 </script>

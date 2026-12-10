@@ -5,7 +5,7 @@
         :fullscreen="$vuetify.display.mobile ? true : false"
     >
         <template v-slot:activator="{ props: activatorProps }">
-            <template v-if="item">
+            <template v-if="!hideActivator && item">
                 <v-btn
                     v-bind="activatorProps"
                     :icon="mdiPencil"
@@ -13,7 +13,7 @@
                     :variant="variant"
                 />
             </template>
-            <template v-else>
+            <template v-else-if="!hideActivator">
                 <v-fab
                     v-bind="activatorProps"
                     size="large"
@@ -150,6 +150,10 @@ export default {
         VFab,
     },
     props: {
+        hideActivator: {
+            type: Boolean,
+            default: false,
+        },
         currency: {
             type: String,
             required: true,
@@ -286,6 +290,9 @@ export default {
         },
     },
     methods: {
+        openDialog() {
+            this.dialogOpen = true;
+        },
         async autofill() {
             if (!this.limits.autofill) {
                 if (this.autofillUsage.remainingAllowance > 0) {

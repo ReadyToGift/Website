@@ -170,6 +170,23 @@
                 Saved
             </v-btn>
             <v-btn
+                v-if="canQuickCreate"
+                value="quick-create"
+                :icon="mdiPlus"
+                color="primary"
+                variant="elevated"
+                class="mobile-create-action"
+                :active="false"
+                :title="quickActionLabel"
+                :aria-label="quickActionLabel"
+                @click="openQuickCreate"
+            />
+            <div
+                v-else
+                class="mobile-create-action-placeholder"
+                aria-hidden="true"
+            />
+            <v-btn
                 value="support"
                 :href="supportHref"
                 :active="mobileTab === 'support'"
@@ -202,6 +219,7 @@ import {
     mdiGift,
     mdiHelpCircleOutline,
     mdiHistory,
+    mdiPlus,
     mdiStar,
 } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
@@ -219,6 +237,7 @@ import {
 
 import { logOut as logOutUser, user as userStore } from "@/stores/auth";
 import { $prefs } from "@/stores/prefs";
+import { requestQuickAction } from "@/stores/quickActions";
 import { getVersionedAvatarPath } from "@/utils/avatar-url";
 import QuickSettings from "./dialogs/QuickSettings.vue";
 
@@ -256,12 +275,21 @@ export default {
             mdiGift,
             mdiHelpCircleOutline,
             mdiHistory,
+            mdiPlus,
             mdiStar,
             prefs,
             user,
         };
     },
     computed: {
+        canQuickCreate() {
+            return this.activeSection === "lists" && Boolean(this.user);
+        },
+        quickActionLabel() {
+            return this.$route.path.startsWith("/list/")
+                ? "Create an item"
+                : "Create a list";
+        },
         mobileTab() {
             return this.supportOpen ? "support" : this.activeSection;
         },
@@ -282,6 +310,15 @@ export default {
     },
     methods: {
         getVersionedAvatarPath,
+        openQuickCreate() {
+            if (!this.canQuickCreate) return;
+            this.$emit("dismiss-support");
+            requestQuickAction(
+                this.$route.path.startsWith("/list/")
+                    ? "create-item"
+                    : "create-list",
+            );
+        },
         async logout() {
             this.loggingOut = true;
             try {
@@ -369,6 +406,7 @@ export default {
 .mobile-tab-bar {
     min-height: var(--mobile-tab-bar-height);
     padding-bottom: env(safe-area-inset-bottom);
+    overflow: visible;
 }
 
 .mobile-tab-bar :deep(.v-btn) {
@@ -376,6 +414,30 @@ export default {
     min-width: 0;
     letter-spacing: 0;
     text-indent: 0;
+}
+
+.mobile-tab-bar :deep(.mobile-create-action) {
+    align-self: flex-start;
+    flex: 0 0 3.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    min-width: 3.5rem;
+    margin-top: -0.75rem;
+    border-radius: 50%;
+}
+
+.mobile-create-action-placeholder {
+    flex: 0 0 3.5rem;
+    width: 3.5rem;
+}
+
+.mobile-tab-bar :deep(.mobile-create-action .v-icon) {
+    font-size: 2rem;
+}
+
+.mobile-tab-bar :deep(.mobile-create-action) {
+    background-color: rgb(var(--v-theme-primary)) !important;
+    color: rgb(var(--v-theme-onPrimary)) !important;
 }
 
 .mobile-tab-bar :deep(.v-btn--active) {

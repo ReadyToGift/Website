@@ -245,6 +245,9 @@ export default {
         },
     },
     methods: {
+        openDialog() {
+            this.dialogOpen = true;
+        },
         async createList() {
             this.alert = false;
             this.loading = true;
