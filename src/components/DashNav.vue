@@ -20,43 +20,42 @@
                 >
                     readyto.gift
                 </v-btn>
-                <v-menu
-                    v-if="prefs.history?.length"
-                    location="bottom end"
-                    :min-width="240"
-                    :max-width="360"
-                >
-                    <template v-slot:activator="{ props }">
-                        <v-btn
-                            v-bind="props"
-                            :icon="mdiHistory"
-                            :size="
-                                $vuetify.display.mobile ? 'large' : 'default'
-                            "
-                            variant="text"
-                            density="comfortable"
-                            color="onPrimaryFixed"
-                            class="site-brand-history"
-                            aria-label="Recently viewed"
-                            title="Recently viewed"
-                        />
-                    </template>
-                    <v-list density="compact" nav>
-                        <v-list-item
-                            v-for="entry in prefs.history"
-                            :key="entry.id"
-                            :to="`/list/${entry.id}`"
-                            :prepend-avatar="
-                                entry.author
-                                    ? `/api/avatar/${entry.author}`
-                                    : undefined
-                            "
-                            :title="entry.title"
-                            :subtitle="entry.subtitle"
-                        />
-                    </v-list>
-                </v-menu>
             </div>
+
+            <v-menu
+                v-if="prefs.history?.length"
+                location="bottom end"
+                :min-width="240"
+                :max-width="360"
+            >
+                <template v-slot:activator="{ props }">
+                    <v-btn
+                        v-bind="props"
+                        :icon="mdiHistory"
+                        :size="$vuetify.display.mobile ? 'large' : 'default'"
+                        variant="tonal"
+                        density="comfortable"
+                        color="onSurface"
+                        class="site-brand-history"
+                        aria-label="Recently viewed"
+                        title="Recently viewed"
+                    />
+                </template>
+                <v-list density="compact" nav>
+                    <v-list-item
+                        v-for="entry in prefs.history"
+                        :key="entry.id"
+                        :to="`/list/${entry.id}`"
+                        :prepend-avatar="
+                            entry.author
+                                ? `/api/avatar/${entry.author}`
+                                : undefined
+                        "
+                        :title="entry.title"
+                        :subtitle="entry.subtitle"
+                    />
+                </v-list>
+            </v-menu>
 
             <nav
                 v-if="!$vuetify.display.mobile"
@@ -326,7 +325,7 @@ export default {
 
 .site-brand-history {
     flex: none;
-    margin-inline-end: 0.25rem;
+    border-radius: 50%;
 }
 
 .profile-trigger {

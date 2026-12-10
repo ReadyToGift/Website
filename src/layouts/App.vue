@@ -130,7 +130,11 @@ const refreshApp = () => {
 
 const setThemeColor = () => {
     try {
-        vuetifyTheme.change(prefs.darkMode ? "dark" : "light");
+        const darkMode = prefs.darkMode;
+        vuetifyTheme.change(darkMode ? "dark" : "light");
+        document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute("content", darkMode ? "#111318" : "#F9F9FF");
     } catch (error) {
         console.error("Failed to set theme color:", error);
     }
