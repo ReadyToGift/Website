@@ -15,14 +15,14 @@
                     {{ error }}
                 </v-alert>
                 <v-btn variant="text" to="/dash/lists">
-                    Return to Readyto.gift
+                    Return to ReadyTo.Gift
                 </v-btn>
             </div>
             <template v-else-if="context">
                 <h1>Connect an application</h1>
                 <p>
                     <strong>{{ context.client.name }}</strong>
-                    is asking to connect to your Readyto.gift account.
+                    is asking to connect to your ReadyTo.Gift account.
                 </p>
                 <p class="detail">
                     The authorization response will be sent to

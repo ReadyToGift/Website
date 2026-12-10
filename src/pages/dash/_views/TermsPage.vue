@@ -1,14 +1,14 @@
 <template>
     <v-container class="pt-8 pb-12" max-width="900">
         <v-card elevation="0" class="pa-6 pa-md-10">
-            <p class="text-overline text-primary mb-2">Readyto.gift</p>
+            <p class="text-overline text-primary mb-2">ReadyTo.Gift</p>
             <h1 class="text-h3 text-primary mb-2">Terms &amp; Conditions</h1>
             <p class="text-body-2 text-medium-emphasis mb-8">
                 Last updated: 21 November 2026
             </p>
 
             <p>
-                These terms apply when you use Readyto.gift, a wishlist service
+                These terms apply when you use ReadyTo.Gift, a wishlist service
                 operated by Jack Bailey. You can create and share lists, add
                 links to gifts and mark items as fulfilled. Purchases of gifts
                 take place with the retailer you choose. Contact that retailer
@@ -38,12 +38,12 @@
                 view it. Avoid adding sensitive information to lists or images.
                 Check product details, pricing and availability with the
                 retailer before buying, including details filled in
-                automatically by Readyto.gift.
+                automatically by ReadyTo.Gift.
             </p>
 
             <h2 class="text-h5 text-primary mt-8 mb-2">Acceptable use</h2>
             <p>
-                Do not use Readyto.gift for unlawful, fraudulent or abusive
+                Do not use ReadyTo.Gift for unlawful, fraudulent or abusive
                 activity. Do not post content that infringes someone else's
                 rights, distribute harmful links or software, access another
                 person's account without permission, or interfere with the
@@ -60,7 +60,7 @@
                 <a href="https://polar.sh/legal/checkout-buyer-terms">
                     buyer terms
                 </a>
-                apply to checkout and payment. Readyto.gift provides the
+                apply to checkout and payment. ReadyTo.Gift provides the
                 wishlist service and Pro features.
             </p>
             <p class="mb-3">

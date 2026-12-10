@@ -3,7 +3,7 @@
         <h2>OpenID Connect</h2>
         <p class="intro">
             Register an application that can let people sign in with
-            Readyto.gift. Use the exact callback URL supplied by the
+            ReadyTo.Gift. Use the exact callback URL supplied by the
             application.
         </p>
         <div class="credential-row discovery-url">

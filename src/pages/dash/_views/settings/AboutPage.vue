@@ -1,6 +1,6 @@
 <template>
     <v-card variant="tonal">
-        <v-card-title> About Readyto.gift </v-card-title>
+        <v-card-title> About ReadyTo.Gift </v-card-title>
         <v-card-text>
             <v-list>
                 <v-list-item :prepend-icon="mdiInformationOutline">
@@ -17,7 +17,7 @@
                     rel="noopener noreferrer"
                     target="_blank"
                     title="GitHub"
-                    subtitle="View the Readyto.gift source code"
+                    subtitle="View the ReadyTo.Gift source code"
                 />
             </v-list>
         </v-card-text>

@@ -1,7 +1,7 @@
 <template>
     <v-container class="privacy-page" max-width="900">
         <v-card elevation="0" class="pa-6 pa-md-10">
-            <p class="text-overline text-primary mb-2">Readyto.gift</p>
+            <p class="text-overline text-primary mb-2">ReadyTo.Gift</p>
             <h1 class="text-h3 text-primary mb-2">Privacy Policy</h1>
             <p class="text-body-2 text-medium-emphasis mb-8">
                 Last updated: 21 November 2026
@@ -9,8 +9,8 @@
 
             <p>
                 This Privacy Policy explains what personal information
-                Readyto.gift collects, why we use it, who we share it with, and
-                the choices available to you. Readyto.gift is operated by Jack
+                ReadyTo.Gift collects, why we use it, who we share it with, and
+                the choices available to you. ReadyTo.Gift is operated by Jack
                 Bailey.
             </p>
 
@@ -98,7 +98,7 @@
             </p>
             <p>
                 When billing is enabled, we may send your name, email address
-                and Readyto.gift account ID to Polar to create a billing
+                and ReadyTo.Gift account ID to Polar to create a billing
                 profile, including when you sign up for a free account. Polar
                 helps manage subscriptions and may receive autofill usage
                 information for metering.
@@ -112,7 +112,7 @@
 
             <h2>Cookies, local storage and error monitoring</h2>
             <p>
-                Readyto.gift uses authentication cookies or other session
+                ReadyTo.Gift uses authentication cookies or other session
                 storage necessary to sign in and keep the service secure. We
                 also use local storage for display preferences, recent list
                 history, whether you dismissed the install prompt, and the ID of
@@ -126,7 +126,7 @@
 
             <h2>Usage analytics</h2>
             <p id="analytics-description">
-                We use Umami to understand how people use Readyto.gift and
+                We use Umami to understand how people use ReadyTo.Gift and
                 improve the service. It measures page views, referral sources
                 and browser and device details without analytics cookies. We
                 configure it to exclude page URL query strings and fragments.
@@ -190,7 +190,7 @@
 
             <h2>Children</h2>
             <p>
-                Readyto.gift is a general-audience service and is not intended
+                ReadyTo.Gift is a general-audience service and is not intended
                 for children under 13. We do not knowingly collect personal
                 information from children under 13. If you believe a child has
                 provided personal information, contact us so that we can review

@@ -714,7 +714,7 @@ export default {
                 this.loadedAsAuthor = listData.loadedAsAuthor;
                 this.fulfillments = listData.fulfillments;
                 this.communityItems = listData.communityItems;
-                window.document.title = `${this.list.title} - Readyto.gift`;
+                window.document.title = `${this.list.title} - ReadyTo.Gift`;
 
                 this.addToHistory({
                     author: this.list.author,

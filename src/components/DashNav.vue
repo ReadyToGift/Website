@@ -18,7 +18,7 @@
                     size="large"
                     class="site-brand-link"
                 >
-                    readyto.gift
+                    ReadyTo.Gift
                 </v-btn>
             </div>
 

@@ -1,4 +1,4 @@
-# Readyto.gift
+# ReadyTo.Gift
 
 ![list of lists with 1 list](docs/example-lists-view.png)
 ![list with 1 item](docs/example-list.png)

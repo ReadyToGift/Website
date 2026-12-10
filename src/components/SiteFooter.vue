@@ -1,6 +1,6 @@
 <template>
     <v-footer class="mb-4 v-card--variant-tonal pa-0">
-        <div class="made-by">Readyto.gift</div>
+        <div class="made-by">ReadyTo.Gift</div>
         <div class="footer-links">
             <v-btn
                 to="/legal/privacy"

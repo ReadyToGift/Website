@@ -137,7 +137,7 @@ export const createAuth = ({
     }
 
     return betterAuth({
-        appName: "Readyto.gift",
+        appName: "ReadyTo.Gift",
         secret: betterAuthSecret,
         disabledPaths: ["/token"],
         advanced: {
@@ -212,8 +212,8 @@ export const createAuth = ({
                         ? "Confirm your new email address"
                         : "Verify your email address",
                     preview: isEmailChange
-                        ? "Confirm your new Readyto.gift email address"
-                        : "Verify your Readyto.gift email address",
+                        ? "Confirm your new ReadyTo.Gift email address"
+                        : "Verify your ReadyTo.Gift email address",
                     body,
                     footer: isEmailChange
                         ? "If you did not request an email address change, you can ignore this email."
@@ -230,7 +230,7 @@ export const createAuth = ({
                     newEmail,
                     url,
                 }) => {
-                    const body = `A request was made to change your Readyto.gift email address from ${user.email} to ${newEmail}.<br/>
+                    const body = `A request was made to change your ReadyTo.Gift email address from ${user.email} to ${newEmail}.<br/>
                         Confirm this change by clicking the link below.<br/><br/>
                         <a href="${url}">${url}</a>`;
                     return sendEmail({
@@ -238,7 +238,7 @@ export const createAuth = ({
                         name: user.name,
                         subject: "Confirm your email address change",
                         preview:
-                            "Confirm your Readyto.gift email address change",
+                            "Confirm your ReadyTo.Gift email address change",
                         body,
                         footer: "If you did not request this, you can ignore this email.",
                     });

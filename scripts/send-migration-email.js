@@ -111,22 +111,22 @@ const listUsers = async (query) => {
 
 const createEmail = async ({ name, email, proCode }) => {
     const template = await readFile(templatePath, "utf8");
-    const contactSupportDefaultSubject = `Readyto.gift migration support - ${email}`;
+    const contactSupportDefaultSubject = `ReadyTo.Gift migration support - ${email}`;
     const supportMailto = `mailto:support@readyto.gift?subject=${encodeURIComponent(contactSupportDefaultSubject)}`;
     const proOffer = proCode
-        ? `<p>As a thank you for being part of Readyto.gift's early days and for sharing your feedback, use code <strong>${escapeHtml(proCode)}</strong> for free Readyto.gift Pro, valid for a lifetime. This ensures you can continue using Readyto.gift as you have been. Thanks!</p>`
+        ? `<p>As a thank you for being part of ReadyTo.Gift's early days and for sharing your feedback, use code <strong>${escapeHtml(proCode)}</strong> for free ReadyTo.Gift Pro, valid for a lifetime. This ensures you can continue using ReadyTo.Gift as you have been. Thanks!</p>`
         : "";
     let footer = `This is an important account migration notice. If you have any problems, please contact our staff at <a href="${supportMailto}">support@readyto.gift</a>.`;
     if (proCode)
         footer +=
             " Use your Pro code for free access. This code is a one-time discount of 100%, renewing indefinitely.";
     const body = `
-        <p>Readyto.gift has moved to a new account system to improve security and reliability.</p>
+        <p>ReadyTo.Gift has moved to a new account system to improve security and reliability.</p>
         <p>Your lists and items have been moved, but passwords could not be transferred securely. You will need to set a new password before signing in again.</p>
         <p style="background:#fff4d6;border-left:4px solid #e6a700;padding:12px 16px;"><strong>What you need to do:</strong><br/>Open the password recovery page and follow the instructions sent to this email address.</p>
         <p style="text-align:center;padding:12px 0 4px;"><a href="${escapeHtml(siteUrl)}/dash/recovery/start" style="display:inline-block;background:#405F91;color:#ffffff!important;padding:12px 22px;border-radius:4px;text-decoration:none;font-weight:bold;">Reset your password</a></p>
         ${proOffer}
-        <p>If you have not used Readyto.gift recently, no action is required unless you want to access your account again.</p>
+        <p>If you have not used ReadyTo.Gift recently, no action is required unless you want to access your account again.</p>
     `;
     const populatedTemplate = template
         .replace("{{body}}", body)
@@ -134,7 +134,7 @@ const createEmail = async ({ name, email, proCode }) => {
         .replace("{{greeting}}", `Hello${name ? ` ${escapeHtml(name)}` : ""},`)
         .replace(
             "{{preview}}",
-            "Readyto.gift has migrated its account system. Please reset your password before signing in.",
+            "ReadyTo.Gift has migrated its account system. Please reset your password before signing in.",
         );
 
     return populatedTemplate;
@@ -175,10 +175,10 @@ const main = async () => {
             const proCode = await createRecipientProCode({ polar, user });
             await plunk.send({
                 type: "transactional",
-                name: "Readyto.gift",
+                name: "ReadyTo.Gift",
                 from,
                 to: user.email,
-                subject: "Action required: reset your Readyto.gift password",
+                subject: "Action required: reset your ReadyTo.Gift password",
                 body: await createEmail({
                     name: user.name,
                     email: user.email,

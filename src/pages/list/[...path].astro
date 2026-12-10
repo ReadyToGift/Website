@@ -23,10 +23,10 @@ if (!response.ok) {
 }
 
 const listData = await response.json();
-const title = `${listData.list.title} - Readyto.gift`;
+const title = `${listData.list.title} - ReadyTo.Gift`;
 const description =
     listData.list.description?.trim() ||
-    `View ${listData.list.title} by ${listData.list.authorName} on Readyto.gift.`;
+    `View ${listData.list.title} by ${listData.list.authorName} on ReadyTo.Gift.`;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
 const image = listData.list.author
     ? new URL(`/api/avatar/${listData.list.author}.png`, Astro.url.origin).href
