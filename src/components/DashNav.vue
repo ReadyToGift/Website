@@ -1,162 +1,221 @@
 <template>
     <div class="app-nav">
-        <v-navigation-drawer
-            expand-on-hover
-            permanent
-            rail
-            v-if="!$vuetify.display.mobile"
-        >
-            <v-list v-if="user">
-                <v-list-item
-                    :prepend-avatar="getVersionedAvatarPath(user)"
-                    :title="user.name || user.email"
-                    :subtitle="user.email"
-                />
-            </v-list>
-            <v-divider v-if="user" />
-            <v-list density="compact" nav v-if="user">
-                <v-list-item
-                    :prepend-icon="mdiFormatListBulleted"
-                    title="Lists"
-                    to="/dash/lists"
-                />
-                <v-list-item
-                    :prepend-icon="mdiCog"
-                    title="Settings"
-                    to="/dash/settings"
-                />
-            </v-list>
-            <v-list v-if="prefs.history && prefs.history.length > 0">
-                <v-divider v-if="user" />
-                <v-list-item
-                    :prepend-icon="mdiClock"
-                    title="Recently Viewed"
-                    disabled
-                />
-                <v-list-item
-                    v-for="history in prefs.history"
-                    :key="history.id"
-                    :title="history.title"
-                    :subtitle="history.subtitle"
-                    :to="`/list/${history.id}`"
-                    :prepend-avatar="
-                        history.author
-                            ? `/api/avatar/${history.author}`
-                            : undefined
-                    "
-                />
-            </v-list>
-            <template v-slot:append>
-                <v-list>
-                    <v-list-item
-                        :prepend-icon="mdiGithub"
-                        href="https://github.com/ReadyToGift/Website"
-                        title="GitHub"
-                        target="_blank"
-                    />
-                    <QuickSettings :hide="['login', 'logout']">
-                        <template v-slot:activator="{ props }">
-                            <v-list-item
-                                :prepend-icon="mdiTune"
-                                title="Settings"
-                                v-bind="props"
-                            />
-                        </template>
-                    </QuickSettings>
-                    <v-list-item
-                        :prepend-icon="mdiLogout"
-                        title="Log Out"
-                        @click="logout"
-                        :loading="loadingLoginLogout"
-                        v-if="user"
-                    />
-                    <v-list-item
-                        :prepend-icon="mdiLogin"
-                        title="Log In"
-                        @click="logIn"
-                        :loading="loadingLoginLogout"
-                        v-else
-                    />
-                </v-list>
-            </template>
-        </v-navigation-drawer>
-
         <v-app-bar
-            color="primary"
-            width="lg"
-            variant="tonal"
-            elevation="6"
-            v-else
+            color="surface"
+            elevation="0"
+            :class="
+                $vuetify.display.mobile ? 'mobile-header' : 'desktop-header'
+            "
         >
-            <v-toolbar-title>
+            <div class="site-brand bg-primaryFixedDim rounded-pill">
                 <v-btn
                     to="/dash/lists"
                     :prepend-icon="mdiGift"
-                    color="on-primary-container"
+                    :active="false"
+                    color="onPrimaryFixed"
+                    variant="text"
+                    rounded="pill"
+                    size="large"
+                    class="site-brand-link"
                 >
                     readyto.gift
                 </v-btn>
-            </v-toolbar-title>
+                <v-menu
+                    v-if="prefs.history?.length"
+                    location="bottom end"
+                    :min-width="240"
+                    :max-width="360"
+                >
+                    <template v-slot:activator="{ props }">
+                        <v-btn
+                            v-bind="props"
+                            :icon="mdiHistory"
+                            :size="
+                                $vuetify.display.mobile ? 'large' : 'default'
+                            "
+                            variant="text"
+                            density="comfortable"
+                            color="onPrimaryFixed"
+                            class="site-brand-history"
+                            aria-label="Recently viewed"
+                            title="Recently viewed"
+                        />
+                    </template>
+                    <v-list density="compact" nav>
+                        <v-list-item
+                            v-for="entry in prefs.history"
+                            :key="entry.id"
+                            :to="`/list/${entry.id}`"
+                            :prepend-avatar="
+                                entry.author
+                                    ? `/api/avatar/${entry.author}`
+                                    : undefined
+                            "
+                            :title="entry.title"
+                            :subtitle="entry.subtitle"
+                        />
+                    </v-list>
+                </v-menu>
+            </div>
 
-            <template v-slot:append>
+            <nav
+                v-if="!$vuetify.display.mobile"
+                class="desktop-nav"
+                aria-label="Main navigation"
+            >
                 <v-btn
                     to="/dash/lists"
-                    v-if="user"
+                    :active="activeSection === 'lists'"
                     :prepend-icon="mdiFormatListBulleted"
-                    color="on-primary-container"
-                    variant="tonal"
+                    variant="text"
+                    color="onSurface"
+                    active-color="primary"
                 >
                     Lists
                 </v-btn>
+                <v-btn
+                    to="/dash/saved"
+                    :active="activeSection === 'saved'"
+                    :prepend-icon="mdiStar"
+                    variant="text"
+                    color="onSurface"
+                    active-color="primary"
+                >
+                    Saved
+                </v-btn>
+                <v-btn
+                    :href="supportHref"
+                    :active="supportOpen"
+                    :aria-expanded="hasSupportWidget ? supportOpen : undefined"
+                    :prepend-icon="mdiHelpCircleOutline"
+                    variant="text"
+                    color="onSurface"
+                    active-color="primary"
+                    class="desktop-support"
+                    @click="$emit('support')"
+                >
+                    Support
+                </v-btn>
+                <v-btn
+                    :to="user ? '/dash/settings/account' : '/dash/about'"
+                    :active="activeSection === 'settings'"
+                    :prepend-icon="mdiCog"
+                    variant="text"
+                    color="onSurface"
+                    active-color="primary"
+                >
+                    Settings
+                </v-btn>
+            </nav>
 
-                <QuickSettings @logout="logout">
-                    <template v-slot:activator="{ props }">
-                        <v-btn
-                            :icon="mdiAccountCircle"
-                            v-bind="props"
-                            class="ml-2"
-                            density="compact"
-                            size="large"
+            <QuickSettings :logging-out="loggingOut" @logout="logout">
+                <template v-slot:activator="{ props }">
+                    <v-btn
+                        v-bind="props"
+                        icon
+                        variant="plain"
+                        size="large"
+                        density="comfortable"
+                        :ripple="false"
+                        class="profile-trigger"
+                        aria-label="Profile menu"
+                    >
+                        <v-avatar
+                            v-if="user"
+                            :image="getVersionedAvatarPath(user)"
+                            size="36"
                         />
-                    </template>
-                </QuickSettings>
-            </template>
+                        <v-icon v-else :icon="mdiAccountCircle" size="32" />
+                    </v-btn>
+                </template>
+            </QuickSettings>
 
             <v-progress-linear
                 :active="loading"
                 indeterminate
                 color="primary"
+                location="bottom"
                 absolute
-                bottom
             />
         </v-app-bar>
+
+        <v-bottom-navigation
+            v-if="$vuetify.display.mobile"
+            :model-value="mobileTab"
+            :height="64"
+            bg-color="surfaceContainer"
+            color="onSurface"
+            tag="nav"
+            aria-label="Main navigation"
+            class="mobile-tab-bar"
+            grow
+        >
+            <v-btn
+                value="lists"
+                to="/dash/lists"
+                :active="mobileTab === 'lists'"
+                active-color="primary"
+                :prepend-icon="mdiFormatListBulleted"
+                @click="$emit('dismiss-support')"
+            >
+                Lists
+            </v-btn>
+            <v-btn
+                value="saved"
+                to="/dash/saved"
+                :active="mobileTab === 'saved'"
+                active-color="primary"
+                :prepend-icon="mdiStar"
+                @click="$emit('dismiss-support')"
+            >
+                Saved
+            </v-btn>
+            <v-btn
+                value="support"
+                :href="supportHref"
+                :active="mobileTab === 'support'"
+                active-color="primary"
+                :aria-expanded="hasSupportWidget ? supportOpen : undefined"
+                :prepend-icon="mdiHelpCircleOutline"
+                @click="$emit('support')"
+            >
+                Support
+            </v-btn>
+            <v-btn
+                value="settings"
+                to="/dash/settings/account"
+                :active="mobileTab === 'settings'"
+                active-color="primary"
+                :prepend-icon="mdiCog"
+                @click="$emit('dismiss-support')"
+            >
+                Settings
+            </v-btn>
+        </v-bottom-navigation>
     </div>
 </template>
 
 <script>
 import {
     mdiAccountCircle,
-    mdiClock,
     mdiCog,
     mdiFormatListBulleted,
     mdiGift,
-    mdiGithub,
-    mdiLockReset,
-    mdiLogin,
-    mdiLogout,
-    mdiMenu,
-    mdiTune,
+    mdiHelpCircleOutline,
+    mdiHistory,
+    mdiStar,
 } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
 import {
     VAppBar,
+    VAvatar,
+    VBottomNavigation,
     VBtn,
-    VDivider,
+    VIcon,
     VList,
     VListItem,
-    VNavigationDrawer,
+    VMenu,
     VProgressLinear,
-    VToolbarTitle,
 } from "vuetify/components";
 
 import { logOut as logOutUser, user as userStore } from "@/stores/auth";
@@ -164,62 +223,180 @@ import { $prefs } from "@/stores/prefs";
 import { getVersionedAvatarPath } from "@/utils/avatar-url";
 import QuickSettings from "./dialogs/QuickSettings.vue";
 
-const prefs = useStore($prefs);
 const user = useStore(userStore);
+const prefs = useStore($prefs);
 
 export default {
     components: {
         QuickSettings,
-        VNavigationDrawer,
+        VAppBar,
+        VAvatar,
+        VBottomNavigation,
+        VBtn,
+        VIcon,
         VList,
         VListItem,
-        VDivider,
-        VAppBar,
-        VToolbarTitle,
-        VBtn,
+        VMenu,
         VProgressLinear,
     },
     props: {
+        hasSupportWidget: Boolean,
+        supportOpen: Boolean,
         loading: {
             type: Boolean,
             default: true,
         },
     },
+    emits: ["support", "dismiss-support"],
     data() {
         return {
-            loadingLoginLogout: false,
-            prefs,
+            loggingOut: false,
             mdiAccountCircle,
-            mdiClock,
             mdiCog,
             mdiFormatListBulleted,
             mdiGift,
-            mdiGithub,
-            mdiLockReset,
-            mdiLogin,
-            mdiLogout,
-            mdiMenu,
-            mdiTune,
+            mdiHelpCircleOutline,
+            mdiHistory,
+            mdiStar,
+            prefs,
             user,
         };
     },
+    computed: {
+        mobileTab() {
+            return this.supportOpen ? "support" : this.activeSection;
+        },
+        supportHref() {
+            return this.hasSupportWidget
+                ? undefined
+                : "mailto:support@readyto.gift";
+        },
+        activeSection() {
+            if (this.$route.meta.settingsTab) return "settings";
+            if (this.$route.name === "saved-lists") return "saved";
+            const path = this.$route.path;
+            if (path === "/dash/lists" || path.startsWith("/list/")) {
+                return "lists";
+            }
+            return null;
+        },
+    },
     methods: {
         getVersionedAvatarPath,
-        logIn() {
-            this.loadingLoginLogout = true;
-            const currentPath =
-                window.location.pathname + window.location.search;
-            this.$router.push({
-                path: "/dash/login",
-                query: { redirect: currentPath },
-            });
-            this.loadingLoginLogout = false;
-        },
         async logout() {
-            this.loadingLoginLogout = true;
-            await logOutUser();
-            window.location.reload();
+            this.loggingOut = true;
+            try {
+                await logOutUser();
+                window.location.reload();
+            } finally {
+                this.loggingOut = false;
+            }
         },
     },
 };
 </script>
+
+<style scoped>
+.mobile-header :deep(.v-toolbar__content) {
+    box-sizing: border-box;
+    gap: 0.5rem;
+    padding-inline: max(1rem, 5vw);
+}
+
+.site-brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+}
+
+.site-brand-link {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-indent: 0;
+    text-transform: none;
+}
+
+.mobile-header .site-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.site-brand-history {
+    flex: none;
+    margin-inline-end: 0.25rem;
+}
+
+.profile-trigger {
+    flex: none;
+    opacity: 1;
+}
+
+.desktop-header {
+    border-bottom: 1px solid rgba(var(--v-theme-outlineVariant), 0.45);
+}
+
+.desktop-header :deep(.v-toolbar__content) {
+    width: var(--section-width);
+    margin-inline: auto;
+    gap: 0.75rem;
+}
+
+.desktop-nav {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.desktop-nav :deep(.v-btn) {
+    letter-spacing: 0;
+    text-indent: 0;
+    text-transform: none;
+}
+
+.desktop-support {
+    margin-inline-start: auto;
+}
+
+@media (max-width: 900px) {
+    .desktop-nav :deep(.v-btn:not(.v-btn--icon)) {
+        padding-inline: 0.625rem;
+    }
+}
+
+.mobile-tab-bar {
+    min-height: var(--mobile-tab-bar-height);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.mobile-tab-bar :deep(.v-btn) {
+    max-width: none;
+    min-width: 0;
+    letter-spacing: 0;
+    text-indent: 0;
+}
+
+.mobile-tab-bar :deep(.v-btn--active) {
+    color: rgb(var(--v-theme-primary));
+    font-weight: 600;
+}
+
+.mobile-tab-bar :deep(.v-btn__prepend) {
+    justify-content: center;
+    width: 3.5rem;
+    height: 1.75rem;
+    border-radius: 999px;
+}
+
+.mobile-tab-bar :deep(.v-btn--active .v-btn__prepend) {
+    background-color: rgb(var(--v-theme-primaryFixed));
+    color: rgb(var(--v-theme-onPrimaryFixed));
+}
+
+.mobile-tab-bar :deep(.v-btn--active > .v-btn__overlay) {
+    opacity: 0;
+}
+</style>

@@ -82,7 +82,14 @@ if (!import.meta.env.SSR) {
             {
                 path: "/dash/lists",
                 component: () => import("@/pages/dash/_views/UserLists.vue"),
-                meta: { requiresAuth: true },
+                meta: { requiresAuth: true, scrollToTop: true },
+            },
+            {
+                path: "/dash/saved",
+                name: "saved-lists",
+                component: () => import("@/pages/dash/_views/UserLists.vue"),
+                props: { savedOnly: true },
+                meta: { requiresAuth: true, scrollToTop: true },
             },
             {
                 path: "/:pathMatch(.*)",

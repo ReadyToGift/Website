@@ -1,29 +1,17 @@
 <template>
-    <VBtn
-        :icon="mdiHelpCircleOutline"
-        aria-label="Help & feedback"
-        title="Help & feedback"
-        color="primary"
-        variant="tonal"
-        size="large"
-        elevation="3"
-        rounded="circle"
-        class="quackback-fab"
-        @click="toggleQuackback"
-    />
+    <slot :open="open" :toggle="toggleQuackback" :close="closeQuackback" />
 </template>
 
 <script setup>
-import { mdiHelpCircleOutline } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
-import { computed, onUnmounted, shallowRef, watch } from "vue";
-import { VBtn } from "vuetify/components";
+import { computed, onUnmounted, ref, shallowRef, watch } from "vue";
 import { user as userStore } from "@/stores/auth";
 
 const props = defineProps({
-    instanceUrl: { type: String, required: true },
+    instanceUrl: { type: String, default: null },
     ssoEnabled: Boolean,
 });
+const open = ref(false);
 
 const user = useStore(userStore);
 const widget = shallowRef(null);
@@ -31,6 +19,7 @@ const verifiedUserId = computed(() =>
     user.value?.emailVerified ? user.value.id : null,
 );
 let unmounted = false;
+let pendingOpen;
 
 watch(
     [widget, verifiedUserId],
@@ -63,11 +52,24 @@ onUnmounted(() => {
     widget.value?.destroy();
 });
 
+const closeQuackback = () => {
+    pendingOpen = undefined;
+    if (widget.value?.isOpen()) widget.value.close();
+};
+
 const toggleQuackback = async () => {
     const instanceUrl = props.instanceUrl;
+    if (!instanceUrl) return;
+    if (widget.value?.isOpen() || pendingOpen) {
+        closeQuackback();
+        return;
+    }
+
+    const request = Symbol();
+    pendingOpen = request;
     try {
         const { Quackback } = await import("@quackback/widget");
-        if (unmounted) return;
+        if (unmounted || pendingOpen !== request) return;
 
         if (!widget.value) {
             Quackback.init({
@@ -76,23 +78,19 @@ const toggleQuackback = async () => {
                 placement: "right",
                 tracking: false,
             });
+            Quackback.on("open", () => (open.value = true));
+            Quackback.on("close", () => (open.value = false));
             widget.value = Quackback;
         }
 
-        if (widget.value.isOpen()) {
-            widget.value.close();
-        } else {
-            widget.value.open({ view: "home" });
-        }
+        widget.value.open({ view: "home" });
     } catch (error) {
-        console.error("Failed to toggle Quackback:", error);
-        if (!unmounted) window.location.assign(instanceUrl);
+        if (!unmounted && pendingOpen === request) {
+            console.error("Failed to open Quackback:", error);
+            window.location.assign(instanceUrl);
+        }
+    } finally {
+        if (pendingOpen === request) pendingOpen = undefined;
     }
 };
 </script>
-
-<style scoped>
-.quackback-fab {
-    background-color: rgb(var(--v-theme-surface));
-}
-</style>

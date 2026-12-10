@@ -1,6 +1,18 @@
 <template>
     <v-app :theme="prefs?.darkMode ? 'dark' : 'light'">
-        <DashNav />
+        <QuackbackSupport
+            :instance-url="appConfig.quackbackUrl"
+            :sso-enabled="appConfig.quackbackSsoEnabled"
+            v-slot="{ open, toggle, close }"
+        >
+            <DashNav
+                :loading="loading"
+                :has-support-widget="!!appConfig.quackbackUrl"
+                :support-open="open"
+                @support="toggle"
+                @dismiss-support="close"
+            />
+        </QuackbackSupport>
         <v-main>
             <div class="route-content">
                 <router-view
@@ -53,21 +65,17 @@
                     </div>
                 </div>
             </v-snackbar>
-        </v-main>
-        <div v-show="appConfig.quackbackUrl" class="floating-actions-space">
-            <div class="floating-actions">
-                <QuackbackFab
-                    v-if="appConfig.quackbackUrl"
-                    :instance-url="appConfig.quackbackUrl"
-                    :sso-enabled="appConfig.quackbackSsoEnabled"
-                />
+            <div
+                v-show="!$vuetify.display.mobile || appConfig.quackbackUrl"
+                class="floating-actions-space"
+            >
                 <div
                     id="app-floating-create-actions"
-                    class="floating-create-actions"
+                    class="floating-actions"
                 />
             </div>
-        </div>
-        <SiteFooter />
+            <SiteFooter />
+        </v-main>
     </v-app>
 </template>
 
@@ -87,7 +95,7 @@ import "vuetify/styles";
 import "@/assets/main.scss";
 import DashNav from "@/components/DashNav.vue";
 import GlobalDialogs from "@/components/GlobalDialogs.vue";
-import QuackbackFab from "@/components/QuackbackFab.vue";
+import QuackbackSupport from "@/components/QuackbackSupport.vue";
 import SiteFooter from "@/components/SiteFooter.vue";
 import { init as initAuth, user as userStore } from "@/stores/auth";
 import { init as initBilling } from "@/stores/billing";
@@ -166,41 +174,6 @@ onUnmounted(stopVersionCheck);
     min-height: 100dvh;
 }
 
-header {
-    line-height: 1.5;
-    max-height: 100vh;
-}
-
-.logo {
-    display: block;
-    margin: 0 auto 2rem;
-}
-
-nav {
-    width: 100%;
-    font-size: 12px;
-    text-align: center;
-    margin-top: 2rem;
-}
-
-nav a.router-link-exact-active {
-    color: var(--color-text);
-}
-
-nav a.router-link-exact-active:hover {
-    background-color: transparent;
-}
-
-nav a {
-    display: inline-block;
-    padding: 0 1rem;
-    border-left: 1px solid var(--color-border);
-}
-
-nav a:first-of-type {
-    border: 0;
-}
-
 .v-main {
     display: flex;
     flex-direction: column;
@@ -248,49 +221,18 @@ nav a:first-of-type {
     }
 }
 
-@media (min-width: 1024px) {
-    header {
-        display: flex;
-        place-items: center;
-        padding-right: calc(var(--section-gap) / 2);
-    }
-
-    .logo {
-        margin: 0 2rem 0 0;
-    }
-
-    header .wrapper {
-        display: flex;
-        place-items: flex-start;
-        flex-wrap: wrap;
-    }
-
-    nav {
-        text-align: left;
-        margin-left: -1rem;
-        font-size: 1rem;
-
-        padding: 1rem 0;
-        margin-top: 1rem;
-    }
-}
 :global(:root) {
-    --floating-actions-right: max(3rem, env(safe-area-inset-right));
-    --floating-actions-bottom: max(
-        3.5rem,
-        calc(1.5rem + env(safe-area-inset-bottom))
-    );
+    --app-header-height: 64px;
+    --mobile-tab-bar-height: calc(64px + env(safe-area-inset-bottom));
+    --floating-actions-right: max(5vw, 1rem, env(safe-area-inset-right));
+    --floating-actions-bottom: calc(var(--mobile-tab-bar-height) + 1rem);
     --floating-actions-clearance: 4.25rem;
-    --floating-panel-bottom: calc(
-        var(--floating-actions-bottom) +
-        var(--floating-actions-clearance)
-    );
+    --desktop-support-top: calc(var(--app-header-height) + 0.75rem);
+    --desktop-support-right: calc((100vw - var(--section-width)) / 2);
 }
 
-@media (max-width: 768px) {
-    :global(:root) {
-        --floating-actions-right: max(5vw, 1rem, env(safe-area-inset-right));
-    }
+.v-application:has(.mobile-tab-bar) .v-main {
+    padding-bottom: calc(var(--v-layout-bottom) + env(safe-area-inset-bottom));
 }
 
 .floating-actions-space {
@@ -298,35 +240,71 @@ nav a:first-of-type {
     height: var(--floating-actions-clearance);
 }
 
+.floating-actions-space:not(:has(.floating-actions > *)) {
+    display: none;
+}
+
 .floating-actions {
     position: fixed;
     right: var(--floating-actions-right);
     bottom: var(--floating-actions-bottom);
     z-index: 900;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
 }
 
-.floating-create-actions {
-    display: contents;
+.v-application:has(.desktop-header) .floating-actions {
+    right: max(1.5rem, calc((100vw - var(--section-width)) / 2));
+    bottom: 1.5rem;
 }
 
-.floating-actions:has(> .floating-create-actions > *) :deep(.quackback-fab) {
-    width: 3rem;
-    height: 3rem;
+:global(
+    :root:has(.mobile-tab-bar) .quackback-panel.quackback-widget-iframe-wrapper
+) {
+    --support-gap: 0.625rem;
+    --support-bottom: calc(var(--mobile-tab-bar-height) + var(--support-gap));
+    inset: auto var(--support-gap) var(--support-bottom);
+    width: auto;
+    height: min(
+        60dvh,
+        calc(
+            100dvh -
+            var(--app-header-height) -
+            var(--support-bottom) -
+            var(--support-gap)
+        )
+    );
+    border-radius: 0.75rem;
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.3);
+    opacity: 0;
+    transform: none;
+    transition:
+        opacity 180ms ease,
+        visibility 180ms;
+    z-index: 1900;
+}
+
+:global(
+    :root:has(.mobile-tab-bar)
+        .quackback-panel.quackback-widget-iframe-wrapper.quackback-open
+) {
+    opacity: 1;
+}
+
+:global(:root:has(.mobile-tab-bar) .quackback-backdrop) {
+    display: none;
 }
 
 @media (min-width: 640px) {
-    /* Keep the expanded panel above both buttons even if the workspace
-       configures its launcher on the left. */
-    :global(.quackback-panel.quackback-widget-iframe-wrapper) {
+    :global(
+        :root:has(.desktop-header)
+            .quackback-panel.quackback-widget-iframe-wrapper
+    ) {
+        top: var(--desktop-support-top);
+        right: var(--desktop-support-right);
+        bottom: auto;
         left: auto;
-        right: var(--floating-actions-right);
-        bottom: var(--floating-panel-bottom);
-        max-width: calc(100vw - var(--floating-actions-right) - 1rem);
-        max-height: calc(100dvh - var(--floating-panel-bottom) - 1rem);
-        transform-origin: bottom right;
+        max-width: calc(100vw - var(--desktop-support-right) - 1rem);
+        max-height: calc(100dvh - var(--desktop-support-top) - 1rem);
+        transform-origin: top right;
         z-index: 1900;
     }
 }

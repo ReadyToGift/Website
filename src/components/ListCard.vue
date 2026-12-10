@@ -5,7 +5,6 @@
                 ? undefined
                 : `/list/${props.list.id}${quickCreateURL && ownList ? `?quickCreateURL=${props.quickCreateURL}` : ''}`
         "
-        :title="props.list.title"
         variant="tonal"
         :color="props.selected ? 'primary' : 'default'"
         :class="['list-card', 'mb-4', props.type]"
@@ -14,7 +13,7 @@
             <div class="title-container">
                 <div class="title">
                     <component
-                        :is="props.header ? 'h2' : 'h3'"
+                        :is="props.header ? 'h1' : 'h3'"
                         v-if="props.list.title"
                     >
                         <span class="list-visibility" v-if="ownList">
@@ -36,16 +35,16 @@
                         {{ props.list.title }}
                     </component>
                 </div>
-                <div class="title-actions" v-if="props.header">
-                    <v-speed-dial
-                        location="bottom center"
-                        v-if="
-                            $vuetify.display.mobile &&
-                            props.ownList &&
-                            props.type !== 'selectable'
-                        "
-                        @click.stop
-                    >
+                <div
+                    v-if="
+                        props.header &&
+                        $vuetify.display.mobile &&
+                        props.ownList &&
+                        props.type !== 'selectable'
+                    "
+                    class="title-actions"
+                >
+                    <v-speed-dial location="bottom center" @click.stop>
                         <template v-slot:activator="{ props: activatorProps }">
                             <v-fab
                                 v-bind="activatorProps"
@@ -140,7 +139,10 @@
             </div>
         </template>
 
-        <template v-slot:append>
+        <template
+            v-if="props.header && !$vuetify.display.mobile"
+            v-slot:actions
+        >
             <ListManagementButtons
                 :list="props.list"
                 :currency="list.currency"
@@ -150,7 +152,6 @@
                 @quickCreate="(data) => emit('quickCreate', data)"
                 @newItem="(data) => emit('newItem', data)"
                 @updateList="(data) => emit('updateList', data)"
-                v-if="props.header && !$vuetify.display.mobile"
             />
         </template>
 
@@ -166,7 +167,7 @@
                 :options="{ html: false, breaks: true, linkify: true }"
                 class="description user-item-markdown mb-4"
             />
-            <div class="mobile-list-buttons">
+            <div v-if="$vuetify.display.mobile" class="mobile-list-buttons">
                 <ListManagementButtons
                     :list="props.list"
                     :currency="list.currency"
@@ -176,7 +177,6 @@
                     @quickCreate="(data) => emit('quickCreate', data)"
                     @newItem="(data) => emit('newItem', data)"
                     @updateList="(data) => emit('updateList', data)"
-                    v-if="props.header && $vuetify.display.mobile"
                 />
             </div>
             <v-alert
@@ -289,6 +289,10 @@ const props = defineProps({
     }
 }
 
+.list-card > :deep(.v-card-actions) {
+    padding: 0.25rem 1rem 1rem;
+}
+
 .list-limit-chip {
     position: relative;
     .progress {
@@ -318,16 +322,20 @@ const props = defineProps({
             gap: 0.5rem;
         }
     
-        h2, h3 {
-            word-break: break-word;
-            white-space: pre-wrap;
-            word-wrap: normal;
-        }
-    
-        h2 {
+        h1 {
+            overflow-wrap: anywhere;
+            font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+            line-height: 1.25;
+
             @media screen and (max-width: 768px){
                 font-size: 1.5rem;
             }
+        }
+
+        h3 {
+            word-break: break-word;
+            white-space: pre-wrap;
+            word-wrap: normal;
         }
     }
 }

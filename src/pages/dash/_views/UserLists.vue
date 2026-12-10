@@ -4,9 +4,11 @@
         <v-card color="surface" variant="flat" class="pa-0 mb-4">
             <v-card-item class="px-0">
                 <template v-slot:title>
-                    <h1 class="mb-0">Your lists</h1>
+                    <h1 class="mb-0">
+                        {{ savedOnly ? "Saved lists" : "Your lists" }}
+                    </h1>
                 </template>
-                <template v-slot:append>
+                <template v-if="!savedOnly" v-slot:append>
                     <CreateList
                         @createList="createList"
                         :private="tab === 'private'"
@@ -67,7 +69,7 @@
             </v-card-text>
         </v-card>
 
-        <v-sheet elevation="0">
+        <v-sheet v-if="!savedOnly" elevation="0">
             <v-tabs
                 color="primary"
                 v-model="tab"
@@ -114,24 +116,6 @@
                             >
                                 / {{ limits.privateLists }}
                             </template>
-                        </template>
-                    </v-chip>
-                </v-tab>
-                <v-tab
-                    value="saved"
-                    :prepend-icon="mdiStar"
-                    :disabled="!!quickCreateURL"
-                >
-                    Saved {{ $vuetify.display.mobile ? "" : "Lists" }}
-                    <v-chip
-                        rounded="pill"
-                        variant="tonal"
-                        :class="$vuetify.display.mobile ? 'mt-2 mb-2' : 'ml-2'"
-                        :size="$vuetify.display.mobile ? 'x-small' : 'small'"
-                    >
-                        <template v-if="loading"> - </template>
-                        <template v-else>
-                            {{ savedLists.length }}
                         </template>
                     </v-chip>
                 </v-tab>
@@ -194,34 +178,25 @@
                         <v-skeleton-loader type="list-item-two-line" />
                     </template>
                 </v-tabs-window-item>
-                <v-tabs-window-item value="saved">
-                    <template v-if="!loading">
-                        <v-list>
-                            <ListCard
-                                v-for="list in savedLists"
-                                :key="list.id"
-                                :list="list"
-                                :ownList="false"
-                            />
-                        </v-list>
-                        <v-alert
-                            v-if="savedLists.length === 0"
-                            type="info"
-                            border="start"
-                            dense
-                        >
-                            You have no saved lists. Save lists to access them
-                            quickly from here!
-                        </v-alert>
-                    </template>
-                    <template v-else>
-                        <v-skeleton-loader type="list-item-two-line" />
-                        <v-skeleton-loader type="list-item-two-line" />
-                        <v-skeleton-loader type="list-item-two-line" />
-                    </template>
-                </v-tabs-window-item>
             </v-tabs-window>
         </v-sheet>
+        <template v-else-if="!loading">
+            <v-list v-if="savedLists.length">
+                <ListCard
+                    v-for="list in savedLists"
+                    :key="list.id"
+                    :list="list"
+                />
+            </v-list>
+            <v-alert v-else type="info" border="start" dense>
+                You have no saved lists. Tap Save on a wishlist to find it here.
+            </v-alert>
+        </template>
+        <template v-else>
+            <v-skeleton-loader type="list-item-two-line" />
+            <v-skeleton-loader type="list-item-two-line" />
+            <v-skeleton-loader type="list-item-two-line" />
+        </template>
     </div>
 </template>
 
@@ -231,11 +206,10 @@ import {
     mdiLock,
     mdiSortAscending,
     mdiSortDescending,
-    mdiStar,
 } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
 import { computed, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import CreateList from "@/components/dialogs/CreateList.vue";
 import ListCard from "@/components/ListCard.vue";
 import PWAPrompt from "@/components/PWAPrompt.vue";
@@ -250,6 +224,11 @@ import {
 import { handleFetch } from "@/utils/handleFetch";
 import validation from "@/utils/validation";
 
+const props = defineProps({
+    savedOnly: Boolean,
+});
+
+const route = useRoute();
 const router = useRouter();
 const prefs = useStore($prefs);
 const user = useStore(userStore);
@@ -260,7 +239,17 @@ const newUserPrefs = ref($prefs.get());
 
 const lists = ref([]);
 const loading = ref(true);
-const quickCreateURL = ref(false);
+const quickCreateURL = computed(() => {
+    if (props.savedOnly) return null;
+
+    const { text, title, url } = route.query;
+    if (typeof url === "string" && url) return url;
+
+    return [text, title]
+        .filter((value) => typeof value === "string")
+        .join(" ")
+        .match(validation.urlRegex)?.[0];
+});
 const savedLists = computed(() =>
     lists.value.filter((list) => prefs.value.savedLists?.includes(list.id)),
 );
@@ -395,24 +384,6 @@ onMounted(async () => {
         await getLists();
     } catch (error) {
         console.error("Failed to load lists:", error);
-    }
-
-    const params = router.currentRoute.value.query;
-
-    if (params.title || params.text || params.url) {
-        if (!params.url) {
-            if (params.text.match(validation.urlRegexGlobal)) {
-                quickCreateURL.value = params.text.match(
-                    validation.urlRegexGlobal,
-                )[0];
-            } else if (params.title.match(validation.urlRegexGlobal)) {
-                quickCreateURL.value = params.title.match(
-                    validation.urlRegexGlobal,
-                )[0];
-            }
-        } else {
-            quickCreateURL.value = params.url;
-        }
     }
 });
 </script>

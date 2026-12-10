@@ -111,11 +111,17 @@
             </div>
         </div>
         <Teleport
+            v-if="user"
             to="#app-floating-create-actions"
-            :disabled="!appConfig.quackbackUrl"
+            :disabled="$vuetify.display.mobile && !appConfig.quackbackUrl"
             defer
         >
-            <div v-if="user" class="add-item-fab">
+            <div
+                :class="{
+                    'add-item-fab':
+                        $vuetify.display.mobile && !appConfig.quackbackUrl,
+                }"
+            >
                 <ModifyItem
                     :list="list"
                     :currency="list.currency"
@@ -825,6 +831,7 @@ main {
         align-items: center;
         justify-content: center;
     }
+
     .loader-inner {
         display: flex;
         flex-direction: column;
@@ -879,7 +886,7 @@ main {
 
     .add-item-fab {
         position: sticky;
-        bottom: 1.5rem;
+        bottom: calc(1.5rem + var(--v-layout-bottom) + env(safe-area-inset-bottom));
         right: 3rem;
         width: fit-content;
         margin-left: auto;
