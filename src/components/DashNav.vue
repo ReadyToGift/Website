@@ -181,11 +181,6 @@
                 :aria-label="quickActionLabel"
                 @click="openQuickCreate"
             />
-            <div
-                v-else
-                class="mobile-create-action-placeholder"
-                aria-hidden="true"
-            />
             <v-btn
                 value="support"
                 :href="supportHref"
@@ -424,11 +419,6 @@ export default {
     min-width: 3.5rem;
     margin-top: -0.75rem;
     border-radius: 50%;
-}
-
-.mobile-create-action-placeholder {
-    flex: 0 0 3.5rem;
-    width: 3.5rem;
 }
 
 .mobile-tab-bar :deep(.mobile-create-action .v-icon) {
