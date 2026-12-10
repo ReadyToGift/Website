@@ -13,6 +13,7 @@
                         ref="createListDialog"
                         @createList="createList"
                         :private="tab === 'private'"
+                        :hide-activator="$vuetify.display.mobile"
                     />
                 </template>
             </v-card-item>

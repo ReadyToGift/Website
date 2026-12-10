@@ -14,7 +14,7 @@
                 title="Create a new list"
                 size="large"
                 rounded="pill"
-                v-if="!$vuetify.display.mobile"
+                v-if="!hideActivator && !$vuetify.display.mobile"
             >
                 Create List
             </v-btn>
@@ -26,7 +26,7 @@
                 :disabled="disabled"
                 title="Create a new list"
                 rounded="pill"
-                v-else
+                v-else-if="!hideActivator"
             />
         </template>
 
@@ -185,6 +185,10 @@ export default {
     },
     props: {
         disabled: {
+            type: Boolean,
+            default: false,
+        },
+        hideActivator: {
             type: Boolean,
             default: false,
         },

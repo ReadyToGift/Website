@@ -170,13 +170,13 @@
                 Saved
             </v-btn>
             <v-btn
-                v-if="canQuickCreate"
                 value="quick-create"
                 :icon="mdiPlus"
                 color="primary"
                 variant="elevated"
                 class="mobile-create-action"
                 :active="false"
+                :disabled="!canQuickCreate"
                 :title="quickActionLabel"
                 :aria-label="quickActionLabel"
                 @click="openQuickCreate"
@@ -428,6 +428,18 @@ export default {
 .mobile-tab-bar :deep(.mobile-create-action) {
     background-color: rgb(var(--v-theme-primary)) !important;
     color: rgb(var(--v-theme-onPrimary)) !important;
+}
+
+.mobile-tab-bar :deep(.mobile-create-action.v-btn--disabled) {
+    background-color: color-mix(
+        in srgb,
+        rgb(var(--v-theme-primary)) 45%,
+        black
+    ) !important;
+    color: rgb(var(--v-theme-onPrimary)) !important;
+    filter: grayscale(0.4);
+    opacity: 0.62;
+    box-shadow: none !important;
 }
 
 .mobile-tab-bar :deep(.v-btn--active) {
