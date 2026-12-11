@@ -1,13 +1,6 @@
 ---
 import App from "./App.vue";
 import Layout from "./Layout.astro";
-
-const { user } = Astro.props;
-
-let darkMode = "system";
-if (user?.prefs?.darkMode !== undefined) {
-    darkMode = user.prefs.darkMode;
-}
 ---
 
 <Layout>
@@ -19,21 +12,8 @@ if (user?.prefs?.darkMode !== undefined) {
                 JavaScript to continue.
             </p>
         </noscript>
-        <style>
-        </style>
         <App client:only="vue">
             <slot />
         </App>
     </div>
 </Layout>
-
-{darkMode === true ? (
-    <style>body { background-color: #111318; color: #F9F9FF; }</style>
-) : darkMode === false ? (
-    <style>body { background-color: #F9F9FF; color: #111318; }</style>
-) : (
-    <style>
-        body { background-color: white; } @media (prefers-color-scheme: dark) {
-        body { background-color: #111318; color: #F9F9FF; } }
-    </style>
-)}

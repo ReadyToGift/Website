@@ -31,7 +31,6 @@
                 <v-switch
                     label="Show Fulfilled"
                     v-model="showFulfilled"
-                    color="primary"
                     inset
                     v-if="!wishlistOwner"
                 />
@@ -67,7 +66,7 @@
                     :key="itemGroup.id"
                 >
                     <h3>{{ itemGroup.title }}</h3>
-                    <v-divider />
+                    <v-divider color="outline" :opacity="0.55" />
                     <div class="item-group-items">
                         <ListItem
                             v-for="item in itemGroup.items"
@@ -861,7 +860,7 @@ main {
     }
     .loader-label {
         font-size: 1.5rem;
-        color: var(--v-theme-primary);
+        color: rgb(var(--v-theme-primary-accent));
         font-weight: 500;
         text-align: center;
     }
@@ -887,6 +886,7 @@ main {
         margin-top: 1rem;
         .item-group {
             h3 {
+                color: rgb(var(--v-theme-on-background));
                 font-size: 2rem;
                 margin-top: 2rem;
             }

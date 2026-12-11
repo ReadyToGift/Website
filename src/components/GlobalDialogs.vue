@@ -17,7 +17,7 @@
                   : false
         "
         :persistent="dialog.persistent"
-        :scrim="dialog.opaque ? 'rgb(var(--v-theme-background))' : true"
+        :scrim="dialog.opaque ? 'background' : 'scrim'"
         :opacity="dialog.opaque ? 1 : undefined"
         @after-leave="handleAfterLeave(dialog.id)"
     >

@@ -1,7 +1,6 @@
 <template>
     <v-timeline-item
         :icon="icon"
-        :icon-color="completed || active ? 'surface' : 'on-surface'"
         :dot-color="completed || active ? 'primary' : 'surface'"
         :fill-dot="completed || active"
         :data-completed="completed"
@@ -91,7 +90,7 @@ const active = computed(() => props.currentStep === props.step);
     .v-timeline-item[data-completed="true"] .v-timeline-divider__after,
     .v-timeline-item[data-completed="true"] .v-timeline-divider__before,
     .v-timeline-item[data-active="true"] .v-timeline-divider__before {
-        background-color: rgb(var(--v-theme-primary)) !important;
+        background-color: rgb(var(--v-theme-primary-accent)) !important;
     }
 }
 

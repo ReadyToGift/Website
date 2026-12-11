@@ -1,18 +1,18 @@
 <template>
     <div class="app-nav">
         <v-app-bar
-            color="surface"
+            color="surface-container-low"
             elevation="0"
             :class="
                 $vuetify.display.mobile ? 'mobile-header' : 'desktop-header'
             "
         >
-            <div class="site-brand bg-primaryFixedDim rounded-pill">
+            <div class="site-brand bg-primary rounded-pill">
                 <v-btn
                     to="/dash/lists"
                     :prepend-icon="mdiGift"
                     :active="false"
-                    color="onPrimaryFixed"
+                    color=""
                     variant="text"
                     rounded="pill"
                     size="large"
@@ -33,9 +33,9 @@
                         v-bind="props"
                         :icon="mdiHistory"
                         :size="$vuetify.display.mobile ? 'large' : 'default'"
-                        variant="tonal"
+                        variant="flat"
                         density="comfortable"
-                        color="onSurface"
+                        color="surface-container"
                         class="site-brand-history"
                         aria-label="Recently viewed"
                         title="Recently viewed"
@@ -67,8 +67,7 @@
                     :active="activeSection === 'lists'"
                     :prepend-icon="mdiFormatListBulleted"
                     variant="text"
-                    color="onSurface"
-                    active-color="primary"
+                    color=""
                 >
                     Lists
                 </v-btn>
@@ -77,8 +76,7 @@
                     :active="activeSection === 'saved'"
                     :prepend-icon="mdiStar"
                     variant="text"
-                    color="onSurface"
-                    active-color="primary"
+                    color=""
                 >
                     Saved
                 </v-btn>
@@ -88,8 +86,7 @@
                     :aria-expanded="hasSupportWidget ? supportOpen : undefined"
                     :prepend-icon="mdiHelpCircleOutline"
                     variant="text"
-                    color="onSurface"
-                    active-color="primary"
+                    color=""
                     class="desktop-support"
                     @click="$emit('support')"
                 >
@@ -100,8 +97,7 @@
                     :active="activeSection === 'settings'"
                     :prepend-icon="mdiCog"
                     variant="text"
-                    color="onSurface"
-                    active-color="primary"
+                    color=""
                 >
                     Settings
                 </v-btn>
@@ -132,7 +128,7 @@
             <v-progress-linear
                 :active="loading"
                 indeterminate
-                color="primary"
+                color="primary-accent"
                 location="bottom"
                 absolute
             />
@@ -142,8 +138,8 @@
             v-if="$vuetify.display.mobile"
             :model-value="mobileTab"
             :height="64"
-            bg-color="surfaceContainer"
-            color="onSurface"
+            bg-color="surface-container-low"
+            color=""
             tag="nav"
             aria-label="Main navigation"
             class="mobile-tab-bar"
@@ -153,7 +149,6 @@
                 value="lists"
                 to="/dash/lists"
                 :active="mobileTab === 'lists'"
-                active-color="primary"
                 :prepend-icon="mdiFormatListBulleted"
                 @click="$emit('dismiss-support')"
             >
@@ -163,7 +158,6 @@
                 value="saved"
                 to="/dash/saved"
                 :active="mobileTab === 'saved'"
-                active-color="primary"
                 :prepend-icon="mdiStar"
                 @click="$emit('dismiss-support')"
             >
@@ -172,9 +166,9 @@
             <v-btn
                 value="quick-create"
                 :icon="mdiPlus"
-                color="primary"
                 variant="elevated"
                 class="mobile-create-action"
+                :class="{ 'bg-primary': canQuickCreate }"
                 :active="false"
                 :disabled="!canQuickCreate"
                 :title="quickActionLabel"
@@ -185,7 +179,6 @@
                 value="support"
                 :href="supportHref"
                 :active="mobileTab === 'support'"
-                active-color="primary"
                 :aria-expanded="hasSupportWidget ? supportOpen : undefined"
                 :prepend-icon="mdiHelpCircleOutline"
                 @click="$emit('support')"
@@ -196,7 +189,6 @@
                 value="settings"
                 to="/dash/settings/account"
                 :active="mobileTab === 'settings'"
-                active-color="primary"
                 :prepend-icon="mdiCog"
                 @click="$emit('dismiss-support')"
             >
@@ -366,7 +358,7 @@ export default {
 }
 
 .desktop-header {
-    border-bottom: 1px solid rgba(var(--v-theme-outlineVariant), 0.45);
+    border-bottom: 1px solid rgba(var(--v-theme-outline-variant), 0.55);
 }
 
 .desktop-header :deep(.v-toolbar__content) {
@@ -386,6 +378,17 @@ export default {
     letter-spacing: 0;
     text-indent: 0;
     text-transform: none;
+}
+
+.desktop-nav :deep(.v-btn--active),
+.mobile-tab-bar :deep(.v-btn--active .v-btn__prepend) {
+    background-color: rgb(var(--v-theme-primary-container));
+    color: rgb(var(--v-theme-on-primary-container));
+}
+
+.desktop-nav :deep(.v-btn--active > .v-btn__overlay),
+.mobile-tab-bar :deep(.v-btn--active > .v-btn__overlay) {
+    --v-activated-opacity: 0;
 }
 
 .desktop-support {
@@ -411,6 +414,10 @@ export default {
     text-indent: 0;
 }
 
+.mobile-tab-bar :deep(.v-btn--variant-text) {
+    color: rgb(var(--v-theme-on-surface));
+}
+
 .mobile-tab-bar :deep(.mobile-create-action) {
     align-self: flex-start;
     flex: 0 0 3.5rem;
@@ -425,25 +432,12 @@ export default {
     font-size: 2rem;
 }
 
-.mobile-tab-bar :deep(.mobile-create-action) {
-    background-color: rgb(var(--v-theme-primary)) !important;
-    color: rgb(var(--v-theme-onPrimary)) !important;
-}
-
 .mobile-tab-bar :deep(.mobile-create-action.v-btn--disabled) {
-    background-color: color-mix(
-        in srgb,
-        rgb(var(--v-theme-primary)) 45%,
-        black
-    ) !important;
-    color: rgb(var(--v-theme-onPrimary)) !important;
-    filter: grayscale(0.4);
-    opacity: 0.62;
-    box-shadow: none !important;
+    background-color: rgb(var(--v-theme-surface-container-high));
 }
 
 .mobile-tab-bar :deep(.v-btn--active) {
-    color: rgb(var(--v-theme-primary));
+    color: rgb(var(--v-theme-primary-accent));
     font-weight: 600;
 }
 
@@ -452,14 +446,5 @@ export default {
     width: 3.5rem;
     height: 1.75rem;
     border-radius: 999px;
-}
-
-.mobile-tab-bar :deep(.v-btn--active .v-btn__prepend) {
-    background-color: rgb(var(--v-theme-primaryFixed));
-    color: rgb(var(--v-theme-onPrimaryFixed));
-}
-
-.mobile-tab-bar :deep(.v-btn--active > .v-btn__overlay) {
-    opacity: 0;
 }
 </style>

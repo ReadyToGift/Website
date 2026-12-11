@@ -35,7 +35,7 @@ import { mdiGithub } from "@mdi/js";
     .made-by {
         a {
             background-color: transparent;
-            color: rgb(var(--v-theme-primary));
+            color: rgb(var(--v-theme-primary-accent));
             text-decoration: underline;
         }
     }

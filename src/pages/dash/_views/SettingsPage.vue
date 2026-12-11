@@ -1,6 +1,12 @@
 <template>
     <div class="page-content">
-        <h1>Settings</h1>
+        <v-card color="surface" variant="flat" class="pa-0 mb-4">
+            <v-card-item class="px-0">
+                <template v-slot:title>
+                    <h1 class="mb-0">Settings</h1>
+                </template>
+            </v-card-item>
+        </v-card>
         <v-sheet elevation="0">
             <v-tabs color="primary" :model-value="tab">
                 <v-tab
@@ -23,6 +29,7 @@
                 </v-tab>
                 <v-tab value="about" to="/dash/about"> About </v-tab>
             </v-tabs>
+            <v-divider color="outline-variant" :opacity="0.55" />
             <v-tabs-window :model-value="tab">
                 <v-tabs-window-item value="account" class="pt-4">
                     <AccountSettings />
@@ -76,15 +83,5 @@ main {
         padding: 2rem 0;
     }
 
-    .v-list {
-        max-width: 100%;
-        width: max-content;
-    }
-
-    @media screen and (max-width: 768px) {
-        .v-list {
-            width: 100%;
-        }
-    }
 }
 </style>

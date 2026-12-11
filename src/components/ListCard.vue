@@ -5,9 +5,9 @@
                 ? undefined
                 : `/list/${props.list.id}${quickCreateURL && ownList ? `?quickCreateURL=${props.quickCreateURL}` : ''}`
         "
-        variant="tonal"
-        :color="props.selected ? 'primary' : 'default'"
-        :class="['list-card', 'mb-4', props.type]"
+        variant="flat"
+        :color="props.selected ? 'primary-container' : 'surface-container-low'"
+        :class="['wishlist-card', 'list-card', 'mb-4', props.type]"
     >
         <template v-slot:title>
             <div class="title-container">
@@ -50,7 +50,7 @@
                                 v-bind="activatorProps"
                                 size="small"
                                 variant="tonal"
-                                color="on-surface"
+                                color="rgb(var(--v-theme-on-surface))"
                                 :icon="mdiDotsVertical"
                             />
                         </template>
@@ -75,17 +75,18 @@
                     <v-chip
                         v-if="!props.ownList && props.type !== 'selectable'"
                         :prepend-avatar="`/api/avatar/${list.author}`"
-                        variant="tonal"
-                        color="primary"
+                        variant="flat"
+                        color="primary-container"
                         rounded
                     >
                         {{ list.authorName }}
                     </v-chip>
                     <v-chip
                         :prepend-icon="mdiFileDocumentMultiple"
-                        variant="tonal"
+                        variant="flat"
+                        color="surface-container-high"
                         rounded
-                        class="list-limit-chip"
+                        class="list-limit-chip on-surface-variant"
                         v-if="list.itemCount !== null"
                     >
                         {{
@@ -105,12 +106,20 @@
                             />
                         </div>
                     </v-chip>
-                    <v-chip :prepend-icon="mdiUpdate" variant="tonal" rounded>
+                    <v-chip
+                        :prepend-icon="mdiUpdate"
+                        variant="flat"
+                        color="surface-container-high"
+                        class="on-surface-variant"
+                        rounded
+                    >
                         {{ new Date(list.updatedAt).toLocaleString() }}
                     </v-chip>
                     <v-chip
                         :prepend-icon="mdiInvoiceList"
-                        variant="tonal"
+                        variant="flat"
+                        color="surface-container-high"
+                        class="on-surface-variant"
                         rounded
                         v-if="
                             prefs.showTotalPrice &&
@@ -139,10 +148,7 @@
             </div>
         </template>
 
-        <template
-            v-if="props.header && !$vuetify.display.mobile"
-            v-slot:actions
-        >
+        <template v-if="props.header && !$vuetify.display.mobile" v-slot:append>
             <ListManagementButtons
                 :list="props.list"
                 :currency="list.currency"
@@ -279,6 +285,10 @@ const props = defineProps({
 
 <style lang="scss" scoped>
 .list-card {
+    > :deep(.v-card-item) {
+        padding: 1rem;
+    }
+
     &.selectable {
         cursor: pointer;
     }
@@ -287,10 +297,6 @@ const props = defineProps({
         flex-wrap: wrap;
         gap: 0.5rem;
     }
-}
-
-.list-card > :deep(.v-card-actions) {
-    padding: 0.25rem 1rem 1rem;
 }
 
 .list-limit-chip {
@@ -340,6 +346,7 @@ const props = defineProps({
     }
 }
 :deep(.v-card-subtitle) {
+    --v-card-subtitle-opacity: 1;
     display: flex;
     align-items: center;
     gap: 0.25rem;

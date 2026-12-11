@@ -1,5 +1,5 @@
 <template>
-    <v-card variant="tonal">
+    <v-card variant="flat" color="surface-container-low">
         <v-card-title> Profile Picture </v-card-title>
         <v-card-text class="profile-picture-settings">
             <v-avatar size="96" class="profile-picture-preview">
@@ -40,10 +40,10 @@
             </div>
         </v-card-text>
     </v-card>
-    <v-card class="mt-4" variant="tonal">
+    <v-card class="mt-4" variant="flat" color="surface-container-low">
         <v-card-title> Personal Information </v-card-title>
 
-        <v-list class="mt-0">
+        <v-list class="mt-0" bg-color="transparent">
             <UpdateAccountField
                 name="Full Name"
                 :icon="mdiAccount"
@@ -63,7 +63,7 @@
             />
         </v-list>
     </v-card>
-    <v-card class="mt-4" variant="tonal">
+    <v-card class="mt-4" variant="flat" color="surface-container-low">
         <v-card-title> Security Settings </v-card-title>
         <v-card-text>
             <p>
@@ -71,7 +71,7 @@
                 password.
             </p>
         </v-card-text>
-        <v-list>
+        <v-list bg-color="transparent">
             <UpdateAccountField
                 name="Password"
                 :icon="mdiFormTextboxPassword"
@@ -397,7 +397,7 @@ const savePassword = async (newValue) => {
 .profile-picture-cropper {
     height: min(70vw, 480px);
     max-height: 480px;
-    background: #222;
+    background: rgb(var(--v-theme-surface-container-high));
 }
 
 main {

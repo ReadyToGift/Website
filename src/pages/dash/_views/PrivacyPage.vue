@@ -136,7 +136,6 @@
                 :model-value="analyticsEnabled"
                 label="Allow usage analytics"
                 aria-describedby="analytics-description"
-                color="primary"
                 hide-details
                 @update:model-value="setAnalyticsPreference"
             />
@@ -240,7 +239,7 @@ const setAnalyticsPreference = (enabled) => {
 }
 
 h2 {
-    color: rgb(var(--v-theme-primary));
+    color: rgb(var(--v-theme-primary-accent));
     font-size: 1.35rem;
     line-height: 1.3;
     margin: 2rem 0 0.5rem;
@@ -260,6 +259,6 @@ li + li {
 }
 
 a {
-    color: rgb(var(--v-theme-primary));
+    color: rgb(var(--v-theme-primary-accent));
 }
 </style>

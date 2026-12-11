@@ -33,13 +33,11 @@
                     />
                     <v-icon
                         :icon="mdiLoading"
-                        color="white"
                         class="v-icon--spin"
                         v-else-if="index === currentStep"
                     />
                     <v-icon
                         :icon="step.completeIcon || step.icon"
-                        color="white"
                         v-else
                     />
                 </template>
@@ -301,7 +299,7 @@ onUnmounted(() => {
     .v-timeline-item[data-completed="true"] .v-timeline-divider__after,
     .v-timeline-item[data-completed="true"] .v-timeline-divider__before,
     .v-timeline-item[data-active="true"] .v-timeline-divider__before {
-        background-color: rgb(var(--v-theme-primary)) !important;
+        background-color: rgb(var(--v-theme-primary-accent)) !important;
     }
 }
 

@@ -14,30 +14,20 @@
             <v-divider v-if="user" />
             <v-list>
                 <v-list-item>
-                    <v-list>
-                        <v-list-item title="Dark Mode">
-                            <template #prepend>
-                                <v-switch
-                                    v-model="newUserPrefs.darkMode"
-                                    hide-details
-                                    inset
-                                    color="primary"
-                                    class="mr-4"
-                                />
-                            </template>
-                        </v-list-item>
-                        <v-list-item title="Show Total Price">
-                            <template #prepend>
-                                <v-switch
-                                    v-model="newUserPrefs.showTotalPrice"
-                                    hide-details
-                                    inset
-                                    color="primary"
-                                    class="mr-4"
-                                />
-                            </template>
-                        </v-list-item>
-                    </v-list>
+                    <v-switch
+                        v-model="newUserPrefs.darkMode"
+                        label="Dark Mode"
+                        hide-details
+                        inset
+                    />
+                </v-list-item>
+                <v-list-item>
+                    <v-switch
+                        v-model="newUserPrefs.showTotalPrice"
+                        label="Show Total Price"
+                        hide-details
+                        inset
+                    />
                 </v-list-item>
             </v-list>
             <v-card-actions>
@@ -71,19 +61,26 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { user as authUser } from "@/stores/auth";
 import { $prefs, updatePrefs as updateUserPrefs } from "@/stores/prefs";
 import { getVersionedAvatarPath } from "@/utils/avatar-url";
 
 const prefs = useStore($prefs);
-const newUserPrefs = ref(Object.assign({}, prefs.value));
+const newUserPrefs = ref({ darkMode: false, showTotalPrice: false });
 
 const user = useStore(authUser);
 
 const menu = ref(false);
 const route = useRoute();
+
+watch(menu, (open) => {
+    if (open) {
+        const { darkMode, showTotalPrice } = prefs.value;
+        newUserPrefs.value = { darkMode, showTotalPrice };
+    }
+});
 
 defineProps({
     loggingOut: Boolean,

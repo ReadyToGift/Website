@@ -1,16 +1,22 @@
 ---
+import { themes } from "@/plugins/vuetify-theme";
+
 const {
     title = "ReadyTo.Gift",
     description = "Create and share your wishlists with ReadyTo.Gift.",
     url = Astro.url.href,
     image = new URL("/web-app-manifest-512x512.png", Astro.url).href,
 } = Astro.props;
-const initialDarkMode = Astro.locals.user?.darkMode === true;
-const initialThemeColor = initialDarkMode ? "#111318" : "#F9F9FF";
+const initialTheme = Astro.locals.user?.darkMode === true ? "dark" : "light";
+const { background, "on-background": foreground } = themes[initialTheme].colors;
 ---
 
 <!doctype html>
-<html lang="en" data-initial-dark-mode={String(initialDarkMode)}>
+<html
+    lang="en"
+    data-initial-theme={initialTheme}
+    style={{ backgroundColor: background, color: foreground, colorScheme: initialTheme }}
+>
     <head>
         <meta charset="UTF-8">
         <meta
@@ -33,7 +39,7 @@ const initialThemeColor = initialDarkMode ? "#111318" : "#F9F9FF";
             name="apple-mobile-web-app-status-bar-style"
             content="black-translucent"
         >
-        <meta name="theme-color" content={initialThemeColor}>
+        <meta name="theme-color" content={background}>
         <link rel="manifest" href="/site.webmanifest">
         <link
             rel="icon"
@@ -234,9 +240,7 @@ const initialThemeColor = initialDarkMode ? "#111318" : "#F9F9FF";
             media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
         >
     </head>
-    <body
-        style={`background-color: ${initialThemeColor}; color: ${initialDarkMode ? "#F9F9FF" : "#111318"};`}
-    >
+    <body>
         <slot />
     </body>
 </html>

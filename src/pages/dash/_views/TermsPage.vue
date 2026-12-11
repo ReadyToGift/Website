@@ -106,6 +106,6 @@
 
 <style scoped>
 a {
-    color: rgb(var(--v-theme-primary));
+    color: rgb(var(--v-theme-primary-accent));
 }
 </style>

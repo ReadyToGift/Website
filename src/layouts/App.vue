@@ -1,5 +1,5 @@
 <template>
-    <v-app :theme="prefs?.darkMode ? 'dark' : 'light'">
+    <v-app :theme="activeTheme">
         <QuackbackSupport
             :instance-url="appConfig.quackbackUrl"
             :sso-enabled="appConfig.quackbackSsoEnabled"
@@ -31,7 +31,7 @@
                         indeterminate
                         size="80"
                         width="8"
-                        color="primary"
+                        color="primary-accent"
                         aria-hidden="true"
                     />
                     <h1>Loading…</h1>
@@ -52,12 +52,12 @@
                         refresh to ensure the best experience.</span
                     >
                     <div class="buttons">
-                        <v-btn color="white" text @click="refreshApp">
+                        <v-btn color="" variant="text" @click="refreshApp">
                             Refresh
                         </v-btn>
                         <v-btn
                             variant="tonal"
-                            color="surface"
+                            color=""
                             @click="showUpdatePromptStore.set(false)"
                         >
                             Dismiss
@@ -121,6 +121,12 @@ const routeRequiresAuth = computed(() => {
     return currentRoute?.meta?.requiresAuth === true;
 });
 const vuetifyTheme = useTheme();
+const root = document.documentElement;
+const initialTheme = root.dataset.initialTheme === "dark" ? "dark" : "light";
+const activeTheme = computed(() => {
+    if (loading.value) return initialTheme;
+    return prefs.value?.darkMode === true ? "dark" : "light";
+});
 
 const showUpdatePrompt = useStore(showUpdatePromptStore);
 
@@ -128,29 +134,21 @@ const refreshApp = () => {
     window.location.reload();
 };
 
-const setThemeColor = () => {
-    try {
-        const darkMode = prefs.value?.darkMode === true;
-        vuetifyTheme.change(darkMode ? "dark" : "light");
+watch(
+    activeTheme,
+    (themeName) => {
+        const { background, "on-background": foreground } =
+            vuetifyTheme.themes.value[themeName].colors;
+
+        vuetifyTheme.change(themeName);
+        root.style.backgroundColor = background;
+        root.style.color = foreground;
+        root.style.colorScheme = themeName;
         document
             .querySelector('meta[name="theme-color"]')
-            ?.setAttribute("content", darkMode ? "#111318" : "#F9F9FF");
-        document.documentElement.style.backgroundColor = darkMode
-            ? "#111318"
-            : "#F9F9FF";
-        document.body.style.backgroundColor = darkMode ? "#111318" : "#F9F9FF";
-    } catch (error) {
-        console.error("Failed to set theme color:", error);
-    }
-};
-
-setThemeColor();
-
-watch(
-    () => prefs.value?.darkMode,
-    () => {
-        setThemeColor();
+            ?.setAttribute("content", background);
     },
+    { immediate: true },
 );
 
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -260,10 +258,20 @@ onUnmounted(stopVersionCheck);
 }
 
 :global(:root .quackback-panel.quackback-widget-iframe-wrapper) {
-    border: 1px solid #aac4ff;
+    border: 1px solid rgb(var(--v-theme-outline-variant));
+    background-color: rgb(var(--v-theme-surface));
     box-shadow:
-        0 0 0 1px rgb(0 0 0 / 0.22),
-        0 0.75rem 2rem rgb(0 0 0 / 0.3);
+        0 0 0 1px rgba(var(--v-theme-shadow), 0.22),
+        0 0.75rem 2rem rgba(var(--v-theme-shadow), 0.3);
+}
+
+:global(:root .quackback-widget-iframe) {
+    /* The widget sets its iframe to normal inline. Let it inherit the app mode. */
+    color-scheme: inherit !important;
+}
+
+:global(:root .quackback-backdrop) {
+    background-color: rgba(var(--v-theme-scrim), 0.4);
 }
 
 .v-application:has(.desktop-header) .floating-actions {

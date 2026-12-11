@@ -54,7 +54,7 @@
             </div>
         </v-alert>
 
-        <v-card variant="tonal" class="mb-4">
+        <v-card variant="flat" color="surface-container-low" class="mb-4">
             <v-card-title>Register an application</v-card-title>
             <v-card-text>
                 <v-form @submit.prevent="createClient">
@@ -91,9 +91,9 @@
             </v-card-text>
         </v-card>
 
-        <v-card variant="tonal">
+        <v-card variant="flat" color="surface-container-low">
             <v-card-title>Registered applications</v-card-title>
-            <v-list v-if="clients.length" lines="two">
+            <v-list v-if="clients.length" lines="two" bg-color="transparent">
                 <v-list-item v-for="client in clients" :key="client.clientId">
                     <v-list-item-title>{{ client.name }}</v-list-item-title>
                     <v-list-item-subtitle>

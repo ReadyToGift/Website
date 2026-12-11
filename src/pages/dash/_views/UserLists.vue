@@ -19,8 +19,17 @@
             </v-card-item>
             <v-card-text class="px-0" v-if="prefs.listSorting">
                 <div class="sorting">
-                    <v-btn-group variant="tonal" divided>
-                        <v-btn ref="sortTypeButton">
+                    <v-btn-group
+                        variant="flat"
+                        color="primary-container"
+                        border
+                        class="border-outline border-opacity-100"
+                        divided
+                    >
+                        <v-btn
+                            ref="sortTypeButton"
+                            class="border-outline border-opacity-100"
+                        >
                             {{ prefs.listSorting.type.name }}
                             <v-menu
                                 activator="parent"
@@ -28,12 +37,13 @@
                                 transition="fade-transition"
                             >
                                 <v-list
-                                    variant="tonal"
+                                    bg-color="surface-container-low"
+                                    border
                                     rounded="xl"
                                     :items="sorting.typeOptions"
                                     item-title="name"
                                     item-value="value"
-                                    class="py-0 mt-2"
+                                    class="py-0 mt-2 border-outline border-opacity-100"
                                     return-object=""
                                     @update:selected="setSortType"
                                 />
@@ -44,6 +54,11 @@
                                 newUserPrefs?.listSorting.order === 'asc'
                                     ? mdiSortAscending
                                     : mdiSortDescending
+                            "
+                            :aria-label="
+                                newUserPrefs?.listSorting.order === 'asc'
+                                    ? 'Sort descending'
+                                    : 'Sort ascending'
                             "
                             @click="toggleSortDirection"
                         />
@@ -82,7 +97,12 @@
                     Public {{ $vuetify.display.mobile ? "" : "Lists" }}
                     <v-chip
                         rounded="pill"
-                        variant="tonal"
+                        variant="flat"
+                        :color="
+                            tab === 'public'
+                                ? 'primary-container'
+                                : 'surface-container'
+                        "
                         :class="$vuetify.display.mobile ? 'mt-2 mb-2' : 'ml-2'"
                         :size="$vuetify.display.mobile ? 'x-small' : 'small'"
                     >
@@ -103,7 +123,12 @@
                     Private {{ $vuetify.display.mobile ? "" : "Lists" }}
                     <v-chip
                         rounded="pill"
-                        variant="tonal"
+                        variant="flat"
+                        :color="
+                            tab === 'private'
+                                ? 'primary-container'
+                                : 'surface-container'
+                        "
                         :class="$vuetify.display.mobile ? 'mt-2 mb-2' : 'ml-2'"
                         :size="$vuetify.display.mobile ? 'x-small' : 'small'"
                     >
@@ -123,7 +148,7 @@
                 </v-tab>
             </v-tabs>
 
-            <v-divider />
+            <v-divider color="outline-variant" :opacity="0.55" />
 
             <v-tabs-window v-model="tab">
                 <v-tabs-window-item value="public">

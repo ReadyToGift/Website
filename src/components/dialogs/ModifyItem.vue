@@ -16,6 +16,7 @@
             <template v-else-if="!hideActivator">
                 <v-fab
                     v-bind="activatorProps"
+                    color="primary"
                     size="large"
                     rounded="circle"
                     :icon="mdiPlus"

@@ -1,8 +1,8 @@
 <template>
-    <v-card variant="tonal">
+    <v-card variant="flat" color="surface-container-low">
         <v-card-title> About ReadyTo.Gift </v-card-title>
         <v-card-text>
-            <v-list>
+            <v-list bg-color="transparent">
                 <v-list-item :prepend-icon="mdiInformationOutline">
                     <strong>Version:</strong>
                     {{ loadCommit.get() || "Unknown" }}
