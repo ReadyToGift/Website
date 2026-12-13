@@ -57,6 +57,7 @@ const imageHosts = [
     "127.0.0.1",
     new URL(`https://${domain}`).hostname,
 ].filter(Boolean);
+const port = process.env.PORT || 4321;
 
 // https://astro.build/config
 export default defineConfig({
@@ -75,6 +76,10 @@ export default defineConfig({
 
     devToolbar: {
         enabled: false,
+    },
+
+    server: {
+        port: Number(port),
     },
 
     security: allowedDomains.length
@@ -97,6 +102,11 @@ export default defineConfig({
                 context: "server",
                 access: "secret",
                 default: domain,
+            }),
+            OAUTH_ADMIN_EMAILS: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
             }),
             TRUSTED_PROXY_HEADERS: envField.boolean({
                 context: "server",
@@ -162,6 +172,16 @@ export default defineConfig({
                 context: "server",
                 access: "secret",
                 default: false,
+            }),
+            QUACKBACK_URL: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
+            QUACKBACK_SECRET: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
             }),
 
             BETTER_AUTH_SECRET: envField.string({
@@ -290,6 +310,9 @@ export default defineConfig({
 
     vite: {
         plugins: [...vuetifyPlugins],
+        server: {
+            allowedHosts: [...new Set([domain, ...allowedDomains])],
+        },
         optimizeDeps: {
             exclude: ["vuetify", "vite-plugin-vuetify"],
         },

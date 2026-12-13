@@ -176,7 +176,6 @@
             label="Show Price"
             :disabled="!item.price"
             v-model="item.displayPrice"
-            color="primary"
             inset
             hide-details="auto"
         />
@@ -184,7 +183,6 @@
             v-if="wishlistOwner"
             label="Allow contributions"
             v-model="item.allowContributions"
-            color="primary"
             inset
             persistent-hint
             hint="Visitors can contribute to this item, even without a listed price."

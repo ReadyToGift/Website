@@ -31,7 +31,6 @@
                 <v-switch
                     label="Show Fulfilled"
                     v-model="showFulfilled"
-                    color="primary"
                     inset
                     v-if="!wishlistOwner"
                 />
@@ -67,7 +66,7 @@
                     :key="itemGroup.id"
                 >
                     <h3>{{ itemGroup.title }}</h3>
-                    <v-divider />
+                    <v-divider color="outline" :opacity="0.55" />
                     <div class="item-group-items">
                         <ListItem
                             v-for="item in itemGroup.items"
@@ -110,20 +109,28 @@
                 </v-alert>
             </div>
         </div>
-        <div class="add-item-fab">
-            <ModifyItem
-                :list="list"
-                :currency="list.currency"
-                :quickCreateURL="quickCreateURL"
-                :wishlistOwner="wishlistOwner"
-                :itemLimitReached="itemLimitReached"
-                @itemLimitReached="itemLimitReachedDialog"
-                @unsetQuickCreateURL="resetQuickCreateURL"
-                @newItem="addItem"
-                @updateList="updateList"
-                v-if="user"
-            />
-        </div>
+        <Teleport
+            v-if="user"
+            to="#app-floating-create-actions"
+            :disabled="$vuetify.display.mobile && !appConfig.quackbackUrl"
+            defer
+        >
+            <div :class="{ 'add-item-fab': !$vuetify.display.mobile }">
+                <ModifyItem
+                    ref="modifyItemDialog"
+                    :list="list"
+                    :currency="list.currency"
+                    :hide-activator="$vuetify.display.mobile"
+                    :quickCreateURL="quickCreateURL"
+                    :wishlist-owner="wishlistOwner"
+                    :item-limit-reached="itemLimitReached"
+                    @itemLimitReached="itemLimitReachedDialog"
+                    @unsetQuickCreateURL="resetQuickCreateURL"
+                    @newItem="addItem"
+                    @updateList="updateList"
+                />
+            </div>
+        </Teleport>
     </template>
     <NotFound v-else />
 </template>
@@ -153,6 +160,7 @@ import {
 import { config } from "@/stores/config";
 import { formatter as currencyFormatter } from "@/stores/currency";
 import { create as createDialog } from "@/stores/dialogs";
+import { quickAction as quickActionStore } from "@/stores/quickActions";
 import { $prefs, addToHistory, removeFromHistory } from "@/stores/prefs";
 import {
     setCount as setListCount,
@@ -178,6 +186,7 @@ export default {
     data() {
         return {
             addToHistory,
+            appConfig: useStore(config),
             communityItems: [],
             currencyFormatter,
             createDialog,
@@ -247,6 +256,17 @@ export default {
         },
     },
     methods: {
+        openPendingQuickAction(request = quickActionStore.get()) {
+            if (
+                request?.type !== "create-item" ||
+                !this.$refs.modifyItemDialog
+            ) {
+                return;
+            }
+
+            quickActionStore.set(null);
+            this.$refs.modifyItemDialog.openDialog();
+        },
         resetQuickCreateURL() {
             const { quickCreateURL, ...remainingQueries } = Object.fromEntries(
                 new URLSearchParams(window.location.search),
@@ -614,7 +634,8 @@ export default {
                 this.loadedAsAuthor = listData.loadedAsAuthor;
                 this.fulfillments = listData.fulfillments;
                 this.communityItems = listData.communityItems;
-                window.document.title = `${this.list.title} - Readyto.gift`;
+                window.document.title = `${this.list.title} - ReadyTo.Gift`;
+                this.$nextTick(() => this.openPendingQuickAction());
 
                 this.addToHistory({
                     author: this.list.author,
@@ -698,6 +719,10 @@ export default {
         if (import.meta.env.SSR) return;
     },
     async mounted() {
+        this.quickActionUnsubscribe = quickActionStore.subscribe((request) => {
+            this.openPendingQuickAction(request);
+        });
+
         const route = this.$route;
         const { listId } = route.params;
         if (!this.list) {
@@ -723,6 +748,9 @@ export default {
         }
         this.quickCreateURL = route.query.quickCreateURL || null;
     },
+    beforeUnmount() {
+        this.quickActionUnsubscribe?.();
+    },
 };
 </script>
 
@@ -740,6 +768,7 @@ main {
         align-items: center;
         justify-content: center;
     }
+
     .loader-inner {
         display: flex;
         flex-direction: column;
@@ -752,7 +781,7 @@ main {
     }
     .loader-label {
         font-size: 1.5rem;
-        color: var(--v-theme-primary);
+        color: rgb(var(--v-theme-primary-accent));
         font-weight: 500;
         text-align: center;
     }
@@ -778,6 +807,7 @@ main {
         margin-top: 1rem;
         .item-group {
             h3 {
+                color: rgb(var(--v-theme-on-background));
                 font-size: 2rem;
                 margin-top: 2rem;
             }
@@ -794,7 +824,7 @@ main {
 
     .add-item-fab {
         position: sticky;
-        bottom: 1.5rem;
+        bottom: calc(1.5rem + var(--v-layout-bottom) + env(safe-area-inset-bottom));
         right: 3rem;
         width: fit-content;
         margin-left: auto;

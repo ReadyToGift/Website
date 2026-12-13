@@ -59,7 +59,7 @@ export const sendEmail = async ({
     });
 
     await plunk.send({
-        name: "Readyto.gift",
+        name: "ReadyTo.Gift",
         from: PLUNK_SENDING_EMAIL,
         to,
         subject,

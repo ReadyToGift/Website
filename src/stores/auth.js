@@ -1,3 +1,4 @@
+import { oauthProviderClient } from "@better-auth/oauth-provider/client";
 import { passkeyClient } from "@better-auth/passkey/client";
 import { persistentAtom } from "@nanostores/persistent";
 import { polarClient } from "@polar-sh/better-auth/client";
@@ -11,16 +12,43 @@ export let authClient;
 export let session;
 let authReady;
 export const user = atom(null);
+export const oauthAdmin = atom(false);
 export const mfaFactors = atom({});
 export const previouslyLoggedInUserID = persistentAtom(
     "previouslyLoggedInUserID",
     null,
 );
 export const authInitialized = atom(false);
+let oauthAdminStatusUserId;
+
+export const checkOAuthAdmin = async (sessionUser) => {
+    const userId = sessionUser?.id;
+    if (!userId) return false;
+
+    const isAdmin = await fetch("/api/admin/status", {
+        credentials: "same-origin",
+    })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((result) => Boolean(result?.isOAuthAdmin))
+        .catch(() => false);
+
+    if (user.get()?.id !== userId) return false;
+    oauthAdmin.set(isAdmin);
+    return isAdmin;
+};
+
+const refreshOAuthAdminStatus = (sessionUser) => {
+    const userId = sessionUser?.id || null;
+    if (userId === oauthAdminStatusUserId) return;
+    oauthAdminStatusUserId = userId;
+    oauthAdmin.set(false);
+    if (userId) void checkOAuthAdmin(sessionUser);
+};
 
 const updateUser = (sessionData) => {
     const sessionUser = sessionData?.user ?? null;
     user.set(sessionUser);
+    refreshOAuthAdminStatus(sessionUser);
     if (sessionUser?.id) {
         previouslyLoggedInUserID.set(sessionUser.id);
     }
@@ -33,7 +61,12 @@ const updateUser = (sessionData) => {
 
 export const init = () => {
     authReady ??= loadConfig().then(({ enableBilling }) => {
-        const plugins = [twoFactorClient(), magicLinkClient(), passkeyClient()];
+        const plugins = [
+            twoFactorClient(),
+            magicLinkClient(),
+            passkeyClient(),
+            oauthProviderClient(),
+        ];
         if (enableBilling) plugins.push(polarClient());
 
         authClient = createAuthClient({ plugins });
@@ -87,6 +120,8 @@ export async function logOut() {
         console.error("Error signing out:", error);
     } finally {
         user.set(null);
+        oauthAdminStatusUserId = null;
+        oauthAdmin.set(false);
         mfaFactors.set({});
         authInitialized.set(true);
     }

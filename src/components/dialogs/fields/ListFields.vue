@@ -154,7 +154,6 @@
         hint="When enabled, only you will be able to view and access this list."
         persistent-hint
         inset
-        color="primary"
     />
     <v-switch
         v-if="list.type !== 'wedding'"
@@ -163,7 +162,6 @@
         hint="When enabled, you will see what items have been fulfilled and by who."
         persistent-hint
         inset
-        color="primary"
     />
 </template>
 

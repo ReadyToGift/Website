@@ -9,6 +9,7 @@ import {
     TRUSTED_PROXY_HEADERS,
 } from "astro:env/server";
 import { createAuth } from "@/create-auth";
+import { isOAuthAdmin } from "@/server/oauth-admin";
 
 export const requireAuth = (context) => {
     const { user, session } = context.locals;
@@ -31,4 +32,5 @@ export const auth = createAuth({
     polarProProductId: POLAR_PRO_PRODUCT_ID,
     polarWeddingProductId: POLAR_WEDDING_PRODUCT_ID,
     polarWebhookSecret: POLAR_WEBHOOK_SECRET,
+    isOAuthAdmin,
 });

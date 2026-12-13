@@ -273,7 +273,7 @@ export const POST = async (context) => {
 
         try {
             const autofillStartTime = new Date();
-            const { url, currency, itemID, listID } =
+            const { url, currency, itemID, listId } =
                 await context.request.json();
 
             const userID = user.id;
@@ -305,32 +305,25 @@ export const POST = async (context) => {
                 );
             }
 
-            const [list] = listID
-                ? await db
-                      .select({ author: lists.author, type: lists.type })
-                      .from(lists)
-                      .where(eq(lists.id, listID))
-                : [];
-            if (listID && (!list || list.author !== user.id)) {
-                return new Response(
-                    JSON.stringify({ message: "Unauthorized list" }),
-                    {
-                        status: 403,
-                        headers: { "Content-Type": "application/json" },
-                    },
-                );
-            }
-
-            const weddingList = list?.type === "wedding";
-            let autofillEnabled = weddingList;
-            if (!weddingList) {
-                const { limits } = await getUserLimits({ user });
-                autofillEnabled = limits.autofill;
-            }
+            const [{ limits, isPro }, list] = await Promise.all([
+                getUserLimits({ user }),
+                listId
+                    ? db
+                          .select({ author: lists.author, type: lists.type })
+                          .from(lists)
+                          .where(eq(lists.id, listId))
+                          .get()
+                    : Promise.resolve(null),
+            ]);
+            const isCommunityItem = !list || list.author !== userID;
+            const weddingList = !isCommunityItem && list.type === "wedding";
+            let autofillEnabled = weddingList || (isCommunityItem
+                ? isPro && limits.autofill
+                : limits.autofill);
 
             let consumedUnits = 0;
 
-            if (ENABLE_BILLING && !autofillEnabled) {
+            if (ENABLE_BILLING && !autofillEnabled && !isCommunityItem) {
                 const autofillMeter = await getUserAutofillMeter({
                     externalCustomerId: user.id,
                 });

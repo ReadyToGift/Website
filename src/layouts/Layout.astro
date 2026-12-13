@@ -1,22 +1,33 @@
 ---
+import { themes } from "@/plugins/vuetify-theme";
+
 const {
-    title = "Readyto.gift",
-    description = "Create and share your wishlists with Readyto.gift.",
+    title = "ReadyTo.Gift",
+    description = "Create and share your wishlists with ReadyTo.Gift.",
     url = Astro.url.href,
     image = new URL("/web-app-manifest-512x512.png", Astro.url).href,
     bodyStyle,
 } = Astro.props;
+const initialTheme = Astro.locals.user?.darkMode === true ? "dark" : "light";
+const { background, "on-background": foreground } = themes[initialTheme].colors;
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+    lang="en"
+    data-initial-theme={initialTheme}
+    style={{ backgroundColor: background, color: foreground, colorScheme: initialTheme }}
+>
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        >
         <title>{title}</title>
         <meta name="description" content={description}>
         <meta property="og:type" content="website">
-        <meta property="og:site_name" content="Readyto.gift">
+        <meta property="og:site_name" content="ReadyTo.Gift">
         <meta property="og:title" content={title}>
         <meta property="og:description" content={description}>
         <meta property="og:url" content={url}>
@@ -24,8 +35,12 @@ const {
         <meta name="twitter:title" content={title}>
         <meta name="twitter:description" content={description}>
         <meta name="twitter:image" content={image}>
-        <meta name="apple-mobile-web-app-title" content="Readyto.gift">
-        <meta name="theme-color" content="#405F91">
+        <meta name="apple-mobile-web-app-title" content="ReadyTo.Gift">
+        <meta
+            name="apple-mobile-web-app-status-bar-style"
+            content="black-translucent"
+        >
+        <meta name="theme-color" content={background}>
         <link rel="manifest" href="/site.webmanifest">
         <link
             rel="icon"

@@ -6,7 +6,7 @@
         <v-card>
             <v-list v-if="user">
                 <v-list-item
-                    :prepend-avatar="`/api/avatar/${user.id}?v=${encodeURIComponent(user.updatedAt || '')}`"
+                    :prepend-avatar="getVersionedAvatarPath(user)"
                     :subtitle="user.name ? user.email : null"
                     :title="user.name || user.email"
                 />
@@ -14,49 +14,27 @@
             <v-divider v-if="user" />
             <v-list>
                 <v-list-item>
-                    <v-list>
-                        <v-list-item title="Dark Mode">
-                            <template #prepend>
-                                <v-switch
-                                    v-model="newUserPrefs.darkMode"
-                                    hide-details
-                                    inset
-                                    color="primary"
-                                    class="mr-4"
-                                />
-                            </template>
-                        </v-list-item>
-                        <v-list-item title="Show Total Price">
-                            <template #prepend>
-                                <v-switch
-                                    v-model="newUserPrefs.showTotalPrice"
-                                    hide-details
-                                    inset
-                                    color="primary"
-                                    class="mr-4"
-                                />
-                            </template>
-                        </v-list-item>
-                    </v-list>
+                    <v-switch
+                        v-model="newUserPrefs.darkMode"
+                        label="Dark Mode"
+                        hide-details
+                        inset
+                    />
                 </v-list-item>
-                <v-list-item :prepend-icon="mdiInformation" to="/dash/about">
-                    About
-                </v-list-item>
-                <v-list-item
-                    v-if="!!user && $vuetify.display.mobile"
-                    to="/dash/settings"
-                    :prepend-icon="mdiCog"
-                    @click="closeMenu"
-                >
-                    Settings
+                <v-list-item>
+                    <v-switch
+                        v-model="newUserPrefs.showTotalPrice"
+                        label="Show Total Price"
+                        hide-details
+                        inset
+                    />
                 </v-list-item>
             </v-list>
             <v-card-actions>
                 <v-spacer />
                 <v-btn
                     color="primary"
-                    v-if="!user && !hide.includes('login')"
-                    :loading="loadingLoginLogout"
+                    v-if="!user"
                     :to="`/dash/login?redirect=${redirectURL}`"
                     @click="closeMenu"
                 >
@@ -66,8 +44,8 @@
                 <v-btn
                     @click="emit('logout')"
                     color="error"
-                    :loading="loadingLoginLogout"
-                    v-else-if="!hide.includes('logout')"
+                    :loading="loggingOut"
+                    v-else
                 >
                     Logout
                 </v-btn>
@@ -82,25 +60,30 @@
 </template>
 
 <script setup>
-import { mdiInformation } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
-import { ref } from "vue";
+import { computed, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { user as authUser } from "@/stores/auth";
 import { $prefs, updatePrefs as updateUserPrefs } from "@/stores/prefs";
+import { getVersionedAvatarPath } from "@/utils/avatar-url";
 
 const prefs = useStore($prefs);
-const newUserPrefs = ref(Object.assign({}, prefs.value));
+const newUserPrefs = ref({ darkMode: false, showTotalPrice: false });
 
 const user = useStore(authUser);
 
-const loadingLoginLogout = ref(false);
 const menu = ref(false);
+const route = useRoute();
+
+watch(menu, (open) => {
+    if (open) {
+        const { darkMode, showTotalPrice } = prefs.value;
+        newUserPrefs.value = { darkMode, showTotalPrice };
+    }
+});
 
 defineProps({
-    hide: {
-        default: () => [],
-        type: Array,
-    },
+    loggingOut: Boolean,
 });
 
 const emit = defineEmits(["logout"]);
@@ -114,7 +97,5 @@ const updatePrefs = async () => {
     closeMenu();
 };
 
-const redirectURL = encodeURIComponent(
-    window.location.pathname + window.location.search,
-);
+const redirectURL = computed(() => encodeURIComponent(route.fullPath));
 </script>

@@ -33,13 +33,11 @@
                     />
                     <v-icon
                         :icon="mdiLoading"
-                        color="white"
                         class="v-icon--spin"
                         v-else-if="index === currentStep"
                     />
                     <v-icon
                         :icon="step.completeIcon || step.icon"
-                        color="white"
                         v-else
                     />
                 </template>
@@ -132,8 +130,8 @@ const props = defineProps({
         required: true,
         type: String,
     },
-    listID: {
-        default: null,
+    listId: {
+        required: true,
         type: String,
     },
     url: {
@@ -158,7 +156,7 @@ const autofill = async () => {
                 credentials: "include",
                 payload: JSON.stringify({
                     itemID: props.itemID,
-                    listID: props.listID,
+                    listId: props.listId,
                     url: props.url,
                     currency: props.currency,
                 }),
@@ -301,7 +299,7 @@ onUnmounted(() => {
     .v-timeline-item[data-completed="true"] .v-timeline-divider__after,
     .v-timeline-item[data-completed="true"] .v-timeline-divider__before,
     .v-timeline-item[data-active="true"] .v-timeline-divider__before {
-        background-color: rgb(var(--v-theme-primary)) !important;
+        background-color: rgb(var(--v-theme-primary-accent)) !important;
     }
 }
 

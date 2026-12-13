@@ -1,3 +1,4 @@
+import { oauthProvider } from "@better-auth/oauth-provider";
 import { passkey } from "@better-auth/passkey";
 import {
     checkout,
@@ -10,7 +11,8 @@ import { createPolarCore } from "@polar-sh/sdk/2026-10";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
-import { magicLink, twoFactor } from "better-auth/plugins";
+import { jwt, magicLink, twoFactor } from "better-auth/plugins";
+import { and, eq, gt } from "drizzle-orm";
 import * as schema from "@/auth-schema";
 import { db } from "@/db";
 import { deleteCache, getCache, setCache } from "@/server/cache";
@@ -19,7 +21,9 @@ import {
     recordWeddingPayment,
     recordWeddingRefund,
 } from "@/server/weddingPayments";
+import { getVersionedAvatarPath } from "@/utils/avatar-url";
 import { sendEmail } from "@/utils/email/index";
+
 import {
     MAX_AVATAR_BYTES,
     MAX_TEXT_LENGTHS,
@@ -36,6 +40,7 @@ export const createAuth = ({
     polarProProductId,
     polarWeddingProductId,
     polarWebhookSecret,
+    isOAuthAdmin = () => false,
 }) => {
     if (!betterAuthSecret) throw new Error("Missing BETTER_AUTH_SECRET");
 
@@ -93,6 +98,28 @@ export const createAuth = ({
                 requireSession: true,
             },
         }),
+        jwt({ disableSettingJwtHeader: true }),
+        oauthProvider({
+            loginPage: "/dash/login",
+            consentPage: "/dash/consent",
+            customUserInfoClaims: ({ user, scopes, jwt, requestedClaims }) => {
+                if (
+                    !scopes.includes("profile") &&
+                    !requestedClaims.includes("picture")
+                ) {
+                    return {};
+                }
+
+                const picture = new URL(
+                    getVersionedAvatarPath(user, { png: true }),
+                    jwt.iss,
+                );
+                return { picture: picture.href };
+            },
+            clientPrivileges: ({ action, user }) =>
+                action !== "configure-client-credentials-scopes" &&
+                isOAuthAdmin(user),
+        }),
     ];
 
     if (enableBilling) {
@@ -139,8 +166,9 @@ export const createAuth = ({
     }
 
     return betterAuth({
-        appName: "Readyto.gift",
+        appName: "ReadyTo.Gift",
         secret: betterAuthSecret,
+        disabledPaths: ["/token"],
         advanced: {
             ...(waitUntil && {
                 backgroundTasks: {
@@ -213,8 +241,8 @@ export const createAuth = ({
                         ? "Confirm your new email address"
                         : "Verify your email address",
                     preview: isEmailChange
-                        ? "Confirm your new Readyto.gift email address"
-                        : "Verify your Readyto.gift email address",
+                        ? "Confirm your new ReadyTo.Gift email address"
+                        : "Verify your ReadyTo.Gift email address",
                     body,
                     footer: isEmailChange
                         ? "If you did not request an email address change, you can ignore this email."
@@ -231,7 +259,7 @@ export const createAuth = ({
                     newEmail,
                     url,
                 }) => {
-                    const body = `A request was made to change your Readyto.gift email address from ${user.email} to ${newEmail}.<br/>
+                    const body = `A request was made to change your ReadyTo.Gift email address from ${user.email} to ${newEmail}.<br/>
                         Confirm this change by clicking the link below.<br/><br/>
                         <a href="${url}">${url}</a>`;
                     return sendEmail({
@@ -239,7 +267,7 @@ export const createAuth = ({
                         name: user.name,
                         subject: "Confirm your email address change",
                         preview:
-                            "Confirm your Readyto.gift email address change",
+                            "Confirm your ReadyTo.Gift email address change",
                         body,
                         footer: "If you did not request this, you can ignore this email.",
                     });
@@ -276,6 +304,7 @@ export const createAuth = ({
             },
         },
         session: {
+            storeSessionInDatabase: true,
             expiresIn: 60 * 60 * 24 * 30, // 30 days
             updateAge: 60 * 60 * 24, // 1 day
         },

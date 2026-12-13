@@ -1,8 +1,14 @@
 <template>
     <div class="page-content">
-        <h1>Settings</h1>
+        <v-card color="surface" variant="flat" class="pa-0 mb-4">
+            <v-card-item class="px-0">
+                <template v-slot:title>
+                    <h1 class="mb-0">Settings</h1>
+                </template>
+            </v-card-item>
+        </v-card>
         <v-sheet elevation="0">
-            <v-tabs color="primary" v-model="tab">
+            <v-tabs color="primary" :model-value="tab">
                 <v-tab
                     value="account"
                     to="/dash/settings/account"
@@ -18,9 +24,13 @@
                 >
                     Billing
                 </v-tab>
+                <v-tab v-if="oauthAdmin" value="oidc" to="/dash/settings/oidc">
+                    OIDC
+                </v-tab>
                 <v-tab value="about" to="/dash/about"> About </v-tab>
             </v-tabs>
-            <v-tabs-window v-model="tab">
+            <v-divider color="outline-variant" :opacity="0.55" />
+            <v-tabs-window :model-value="tab">
                 <v-tabs-window-item value="account" class="pt-4">
                     <AccountSettings />
                 </v-tabs-window-item>
@@ -30,6 +40,9 @@
                     class="pt-4"
                 >
                     <BillingSettings />
+                </v-tabs-window-item>
+                <v-tabs-window-item v-if="oauthAdmin" value="oidc" class="pt-4">
+                    <OIDCSettings v-if="tab === 'oidc'" />
                 </v-tabs-window-item>
                 <v-tabs-window-item value="about" class="pt-4">
                     <AboutPage />
@@ -41,25 +54,25 @@
 
 <script setup>
 import { useStore } from "@nanostores/vue";
-import { shallowRef } from "vue";
+import { computed } from "vue";
+import { useRoute } from "vue-router";
 import {
-    VSheet,
-    VTab,
-    VTabs,
-    VTabsWindow,
-    VTabsWindowItem,
-} from "vuetify/components";
-import { user as userStore } from "@/stores/auth";
+    oauthAdmin as oauthAdminStore,
+    user as userStore,
+} from "@/stores/auth";
 import { config as configStore } from "@/stores/config";
 import AboutPage from "./settings/AboutPage.vue";
 import AccountSettings from "./settings/AccountSettings.vue";
 import BillingSettings from "./settings/BillingSettings.vue";
+import OIDCSettings from "./settings/OIDCSettings.vue";
 
 const config = useStore(configStore);
 
 const user = useStore(userStore);
+const oauthAdmin = useStore(oauthAdminStore);
 
-const tab = shallowRef("account");
+const route = useRoute();
+const tab = computed(() => route.meta.settingsTab);
 </script>
 
 <style lang="scss" scoped>
@@ -70,15 +83,5 @@ main {
         padding: 2rem 0;
     }
 
-    .v-list {
-        max-width: 100%;
-        width: max-content;
-    }
-
-    @media screen and (max-width: 768px) {
-        .v-list {
-            width: 100%;
-        }
-    }
 }
 </style>

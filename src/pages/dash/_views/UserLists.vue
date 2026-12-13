@@ -4,19 +4,32 @@
         <v-card color="surface" variant="flat" class="pa-0 mb-4">
             <v-card-item class="px-0">
                 <template v-slot:title>
-                    <h1 class="mb-0">Your lists</h1>
+                    <h1 class="mb-0">
+                        {{ savedOnly ? "Saved lists" : "Your lists" }}
+                    </h1>
                 </template>
-                <template v-slot:append>
+                <template v-if="!savedOnly" v-slot:append>
                     <CreateList
+                        ref="createListDialog"
                         @createList="createList"
                         :private="tab === 'private'"
+                        :hide-activator="$vuetify.display.mobile"
                     />
                 </template>
             </v-card-item>
             <v-card-text class="px-0" v-if="prefs.listSorting">
                 <div class="sorting">
-                    <v-btn-group variant="tonal" divided>
-                        <v-btn ref="sortTypeButton">
+                    <v-btn-group
+                        variant="flat"
+                        color="primary-container"
+                        border
+                        class="border-outline border-opacity-100"
+                        divided
+                    >
+                        <v-btn
+                            ref="sortTypeButton"
+                            class="border-outline border-opacity-100"
+                        >
                             {{ prefs.listSorting.type.name }}
                             <v-menu
                                 activator="parent"
@@ -24,12 +37,13 @@
                                 transition="fade-transition"
                             >
                                 <v-list
-                                    variant="tonal"
+                                    bg-color="surface-container-low"
+                                    border
                                     rounded="xl"
                                     :items="sorting.typeOptions"
                                     item-title="name"
                                     item-value="value"
-                                    class="py-0 mt-2"
+                                    class="py-0 mt-2 border-outline border-opacity-100"
                                     return-object=""
                                     @update:selected="setSortType"
                                 />
@@ -40,6 +54,11 @@
                                 newUserPrefs?.listSorting.order === 'asc'
                                     ? mdiSortAscending
                                     : mdiSortDescending
+                            "
+                            :aria-label="
+                                newUserPrefs?.listSorting.order === 'asc'
+                                    ? 'Sort descending'
+                                    : 'Sort ascending'
                             "
                             @click="toggleSortDirection"
                         />
@@ -67,7 +86,7 @@
             </v-card-text>
         </v-card>
 
-        <v-sheet elevation="0">
+        <v-sheet v-if="!savedOnly" elevation="0">
             <v-tabs
                 color="primary"
                 v-model="tab"
@@ -78,7 +97,12 @@
                     Public {{ $vuetify.display.mobile ? "" : "Lists" }}
                     <v-chip
                         rounded="pill"
-                        variant="tonal"
+                        variant="flat"
+                        :color="
+                            tab === 'public'
+                                ? 'primary-container'
+                                : 'surface-container'
+                        "
                         :class="$vuetify.display.mobile ? 'mt-2 mb-2' : 'ml-2'"
                         :size="$vuetify.display.mobile ? 'x-small' : 'small'"
                     >
@@ -103,7 +127,12 @@
                     Private {{ $vuetify.display.mobile ? "" : "Lists" }}
                     <v-chip
                         rounded="pill"
-                        variant="tonal"
+                        variant="flat"
+                        :color="
+                            tab === 'private'
+                                ? 'primary-container'
+                                : 'surface-container'
+                        "
                         :class="$vuetify.display.mobile ? 'mt-2 mb-2' : 'ml-2'"
                         :size="$vuetify.display.mobile ? 'x-small' : 'small'"
                     >
@@ -141,27 +170,9 @@
                         {{ weddingLists.length }}
                     </v-chip>
                 </v-tab>
-                <v-tab
-                    value="saved"
-                    :prepend-icon="mdiStar"
-                    :disabled="!!quickCreateURL"
-                >
-                    Saved {{ $vuetify.display.mobile ? "" : "Lists" }}
-                    <v-chip
-                        rounded="pill"
-                        variant="tonal"
-                        :class="$vuetify.display.mobile ? 'mt-2 mb-2' : 'ml-2'"
-                        :size="$vuetify.display.mobile ? 'x-small' : 'small'"
-                    >
-                        <template v-if="loading"> - </template>
-                        <template v-else>
-                            {{ savedLists.length }}
-                        </template>
-                    </v-chip>
-                </v-tab>
             </v-tabs>
 
-            <v-divider />
+            <v-divider color="outline-variant" :opacity="0.55" />
 
             <v-tabs-window v-model="tab">
                 <v-tabs-window-item value="public">
@@ -228,34 +239,25 @@
                         />
                     </v-list>
                 </v-tabs-window-item>
-                <v-tabs-window-item value="saved">
-                    <template v-if="!loading">
-                        <v-list>
-                            <ListCard
-                                v-for="list in savedLists"
-                                :key="list.id"
-                                :list="list"
-                                :ownList="false"
-                            />
-                        </v-list>
-                        <v-alert
-                            v-if="savedLists.length === 0"
-                            type="info"
-                            border="start"
-                            dense
-                        >
-                            You have no saved lists. Save lists to access them
-                            quickly from here!
-                        </v-alert>
-                    </template>
-                    <template v-else>
-                        <v-skeleton-loader type="list-item-two-line" />
-                        <v-skeleton-loader type="list-item-two-line" />
-                        <v-skeleton-loader type="list-item-two-line" />
-                    </template>
-                </v-tabs-window-item>
             </v-tabs-window>
         </v-sheet>
+        <template v-else-if="!loading">
+            <v-list v-if="savedLists.length">
+                <ListCard
+                    v-for="list in savedLists"
+                    :key="list.id"
+                    :list="list"
+                />
+            </v-list>
+            <v-alert v-else type="info" border="start" dense>
+                You have no saved lists. Tap Save on a wishlist to find it here.
+            </v-alert>
+        </template>
+        <template v-else>
+            <v-skeleton-loader type="list-item-two-line" />
+            <v-skeleton-loader type="list-item-two-line" />
+            <v-skeleton-loader type="list-item-two-line" />
+        </template>
     </div>
 </template>
 
@@ -266,17 +268,17 @@ import {
     mdiHeart,
     mdiSortAscending,
     mdiSortDescending,
-    mdiStar,
 } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
 import { computed, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import CreateList from "@/components/dialogs/CreateList.vue";
 import ListCard from "@/components/ListCard.vue";
 import PWAPrompt from "@/components/PWAPrompt.vue";
 import { user as userStore } from "@/stores/auth";
 import { limits as limitsStore } from "@/stores/billing";
 import { create as createDialog } from "@/stores/dialogs";
+import { quickAction } from "@/stores/quickActions";
 import { $prefs, updatePrefs as updateUserPrefs } from "@/stores/prefs";
 import {
     setCount as setListsCount,
@@ -285,17 +287,42 @@ import {
 import { handleFetch } from "@/utils/handleFetch";
 import validation from "@/utils/validation";
 
+const props = defineProps({
+    savedOnly: Boolean,
+});
+
+const route = useRoute();
 const router = useRouter();
 const prefs = useStore($prefs);
 const user = useStore(userStore);
 const limits = useStore(limitsStore);
 const userLists = useStore(userListsStore);
+const pendingQuickAction = useStore(quickAction);
 
 const newUserPrefs = ref($prefs.get());
 
 const lists = ref([]);
 const loading = ref(true);
-const quickCreateURL = ref(false);
+const createListDialog = ref(null);
+const quickCreateURL = computed(() => {
+    if (props.savedOnly) return null;
+
+    const { text, title, url } = route.query;
+    if (typeof url === "string" && url) return url;
+
+    return [text, title]
+        .filter((value) => typeof value === "string")
+        .join(" ")
+        .match(validation.urlRegex)?.[0];
+});
+
+watch(pendingQuickAction, (request) => {
+    if (request?.type !== "create-list" || props.savedOnly) return;
+
+    quickAction.set(null);
+    createListDialog.value?.openDialog();
+});
+
 const savedLists = computed(() =>
     lists.value.filter(
         (list) =>
@@ -457,24 +484,6 @@ onMounted(async () => {
         await getLists();
     } catch (error) {
         console.error("Failed to load lists:", error);
-    }
-
-    const params = router.currentRoute.value.query;
-
-    if (params.title || params.text || params.url) {
-        if (!params.url) {
-            if (params.text.match(validation.urlRegexGlobal)) {
-                quickCreateURL.value = params.text.match(
-                    validation.urlRegexGlobal,
-                )[0];
-            } else if (params.title.match(validation.urlRegexGlobal)) {
-                quickCreateURL.value = params.title.match(
-                    validation.urlRegexGlobal,
-                )[0];
-            }
-        } else {
-            quickCreateURL.value = params.url;
-        }
     }
 });
 </script>

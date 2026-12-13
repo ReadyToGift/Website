@@ -13,6 +13,8 @@ const defaults = {
     umamiId: null,
     umamiDomains: null,
     sentryDsn: null,
+    quackbackUrl: null,
+    quackbackSsoEnabled: false,
 };
 
 export const config = atom(defaults);

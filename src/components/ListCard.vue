@@ -14,22 +14,15 @@
                 ? listPath
                 : undefined
         "
-        :title="props.list.title"
-        variant="tonal"
-        :color="
-            props.selected
-                ? 'primary'
-                : props.list.type === 'wedding'
-                  ? 'white'
-                  : 'default'
-        "
-        :class="['list-card', 'mb-4', props.type]"
+        variant="flat"
+        :color="props.selected ? 'primary-container' : 'surface-container-low'"
+        :class="['wishlist-card', 'list-card', 'mb-4', props.type]"
     >
         <template v-slot:title>
             <div class="title-container">
                 <div class="title">
                     <component
-                        :is="props.header ? 'h2' : 'h3'"
+                        :is="props.header ? 'h1' : 'h3'"
                         v-if="props.list.title"
                     >
                         <span class="list-visibility" v-if="ownList">
@@ -51,22 +44,22 @@
                         {{ props.list.title }}
                     </component>
                 </div>
-                <div class="title-actions" v-if="props.header">
-                    <v-speed-dial
-                        location="bottom center"
-                        v-if="
-                            $vuetify.display.mobile &&
-                            props.ownList &&
-                            props.type !== 'selectable'
-                        "
-                        @click.stop
-                    >
+                <div
+                    v-if="
+                        props.header &&
+                        $vuetify.display.mobile &&
+                        props.ownList &&
+                        props.type !== 'selectable'
+                    "
+                    class="title-actions"
+                >
+                    <v-speed-dial location="bottom center" @click.stop>
                         <template v-slot:activator="{ props: activatorProps }">
                             <v-fab
                                 v-bind="activatorProps"
                                 size="small"
                                 variant="tonal"
-                                color="on-surface"
+                                color="rgb(var(--v-theme-on-surface))"
                                 :icon="mdiDotsVertical"
                             />
                         </template>
@@ -91,8 +84,8 @@
                     <v-chip
                         v-if="!props.ownList && props.type !== 'selectable'"
                         :prepend-avatar="`/api/avatar/${list.author}`"
-                        variant="tonal"
-                        color="primary"
+                        variant="flat"
+                        color="primary-container"
                         rounded
                     >
                         {{ list.authorName }}
@@ -106,9 +99,10 @@
                     </v-chip>
                     <v-chip
                         :prepend-icon="mdiFileDocumentMultiple"
-                        variant="tonal"
+                        variant="flat"
+                        color="surface-container-high"
                         rounded
-                        class="list-limit-chip"
+                        class="list-limit-chip on-surface-variant"
                         v-if="list.itemCount !== null"
                     >
                         {{
@@ -135,12 +129,20 @@
                             />
                         </div>
                     </v-chip>
-                    <v-chip :prepend-icon="mdiUpdate" variant="tonal" rounded>
+                    <v-chip
+                        :prepend-icon="mdiUpdate"
+                        variant="flat"
+                        color="surface-container-high"
+                        class="on-surface-variant"
+                        rounded
+                    >
                         {{ new Date(list.updatedAt).toLocaleString() }}
                     </v-chip>
                     <v-chip
                         :prepend-icon="mdiInvoiceList"
-                        variant="tonal"
+                        variant="flat"
+                        color="surface-container-high"
+                        class="on-surface-variant"
                         rounded
                         v-if="
                             prefs.showTotalPrice &&
@@ -169,7 +171,7 @@
             </div>
         </template>
 
-        <template v-slot:append>
+        <template v-if="props.header && !$vuetify.display.mobile" v-slot:append>
             <ListManagementButtons
                 :list="props.list"
                 :currency="list.currency"
@@ -179,7 +181,6 @@
                 @quickCreate="(data) => emit('quickCreate', data)"
                 @newItem="(data) => emit('newItem', data)"
                 @updateList="(data) => emit('updateList', data)"
-                v-if="props.header && !$vuetify.display.mobile"
             />
         </template>
 
@@ -195,7 +196,7 @@
                 :options="{ html: false, breaks: true, linkify: true }"
                 class="description user-item-markdown mb-4"
             />
-            <div class="mobile-list-buttons">
+            <div v-if="$vuetify.display.mobile" class="mobile-list-buttons">
                 <ListManagementButtons
                     :list="props.list"
                     :currency="list.currency"
@@ -205,7 +206,6 @@
                     @quickCreate="(data) => emit('quickCreate', data)"
                     @newItem="(data) => emit('newItem', data)"
                     @updateList="(data) => emit('updateList', data)"
-                    v-if="props.header && $vuetify.display.mobile"
                 />
             </div>
             <v-alert
@@ -324,6 +324,10 @@ const props = defineProps({
 
 <style lang="scss" scoped>
 .list-card {
+    > :deep(.v-card-item) {
+        padding: 1rem;
+    }
+
     &.selectable {
         cursor: pointer;
     }
@@ -363,20 +367,25 @@ const props = defineProps({
             gap: 0.5rem;
         }
     
-        h2, h3 {
-            word-break: break-word;
-            white-space: pre-wrap;
-            word-wrap: normal;
-        }
-    
-        h2 {
+        h1 {
+            overflow-wrap: anywhere;
+            font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+            line-height: 1.25;
+
             @media screen and (max-width: 768px){
                 font-size: 1.5rem;
             }
         }
+
+        h3 {
+            word-break: break-word;
+            white-space: pre-wrap;
+            word-wrap: normal;
+        }
     }
 }
 :deep(.v-card-subtitle) {
+    --v-card-subtitle-opacity: 1;
     display: flex;
     align-items: center;
     gap: 0.25rem;

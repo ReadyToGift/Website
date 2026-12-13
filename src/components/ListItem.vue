@@ -1,12 +1,13 @@
 <template>
     <v-card
-        class="item"
+        class="wishlist-card item"
         :data-fulfilled="
             !item.communityList &&
             !!item.fulfillment &&
             (!wishlistOwner || list.spoilSurprises)
         "
-        variant="tonal"
+        variant="flat"
+        color="surface-container-low"
         :data-item-id="item.id"
     >
         <div class="item-header">
@@ -144,7 +145,7 @@
                 v-if="item.description"
                 :source="item.description"
                 :options="{ html: false, breaks: true, linkify: true }"
-                class="item-description"
+                class="item-description user-item-markdown"
             />
             <div class="item-image" v-if="imageURL">
                 <v-img
@@ -434,7 +435,7 @@ export default {
         gap: 1rem;
         justify-content: space-between;
         h2 {
-            color: rgb(var(--v-theme-primary));
+            color: rgb(var(--v-theme-primary-accent));
             font-size: 1.8rem;
             margin: 0;
             align-self: center;
@@ -456,6 +457,8 @@ export default {
         gap: 1rem;
         justify-content: space-between;
         .item-description {
+            min-width: 0;
+
             :deep(ul) {
                 padding-left: 1.5rem;
             }

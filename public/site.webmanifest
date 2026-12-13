@@ -1,6 +1,6 @@
 {
-    "name": "Readyto.gift",
-    "short_name": "Readyto.gift",
+    "name": "ReadyTo.Gift",
+    "short_name": "ReadyTo.Gift",
     "icons": [
         {
             "src": "/manifest-icon-192.maskable.png",
@@ -28,7 +28,7 @@
         }
     ],
     "theme_color": "#405F91",
-    "background_color": "#405F91",
+    "background_color": "#202630",
     "display": "standalone",
     "scope": "/",
     "start_url": "/dash/lists",
