@@ -50,7 +50,9 @@
                             v-for="contribution in sortedContributions"
                             :key="contribution.id"
                             :title="`${contribution.name}: ${currencyFormatter(currency).format(contribution.amount)}`"
-                            :subtitle="formatContributionDate(contribution.createdAt)"
+                            :subtitle="
+                                formatContributionDate(contribution.createdAt)
+                            "
                         >
                             <template #prepend>
                                 <v-avatar
@@ -182,7 +184,7 @@
                 <div class="item-footer">
                     <div class="chips">
                         <v-chip
-                            :prepend-icon="mdiGift"
+                            :prepend-icon="mdiGiftOutline"
                             v-if="
                                 item.fulfillment?.name &&
                                 (!wishlistOwner || list.spoilSurprises)
@@ -212,11 +214,13 @@
                                     )
                                 }}<template
                                     v-if="item.price > 0 && item.displayPrice"
-                                >/{{
-                                    currencyFormatter(currency).format(
-                                        item.price,
-                                    )
-                                }} contributed</template>
+                                    >/{{
+                                        currencyFormatter(currency).format(
+                                            item.price,
+                                        )
+                                    }}
+                                    contributed</template
+                                >
                                 <template v-else> contributed</template>
                             </template>
                             <template v-else>
@@ -287,16 +291,16 @@
 import {
     mdiChevronDown,
     mdiClose,
-    mdiGift,
+    mdiGiftOutline,
     mdiOpenInNew,
     mdiWeb,
 } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
 import VueMarkdown from "vue-markdown-render";
 import {
+    VAvatar,
     VBtn,
     VBtnGroup,
-    VAvatar,
     VCard,
     VChip,
     VImg,
@@ -365,7 +369,7 @@ export default {
             currencyFormatter,
             mdiChevronDown,
             mdiClose,
-            mdiGift,
+            mdiGiftOutline,
             mdiOpenInNew,
             mdiWeb,
             user: useStore(userStore),
@@ -385,8 +389,7 @@ export default {
         },
         contributionProgressLabel() {
             if (this.isOverfunded) {
-                const surplus =
-                    this.item.contributionTotal - this.item.price;
+                const surplus = this.item.contributionTotal - this.item.price;
                 const amount = currencyFormatter(this.currency).format(surplus);
                 return `${amount} over target`;
             }

@@ -1,6 +1,6 @@
 <template>
     <v-btn
-        :prepend-icon="item.fulfillment ? mdiGiftOff : mdiGift"
+        :prepend-icon="item.fulfillment ? mdiGiftOffOutline : mdiGiftOutline"
         :variant="variant"
         :loading="instant && loading"
         @click="handleActivate"
@@ -83,8 +83,14 @@
                     <v-btn text="Cancel" @click="isActive.value = false" />
                     <v-btn
                         color="primary"
-                        :text="item.allowContributions ? 'Contribute' : 'Fulfill'"
-                        @click="item.allowContributions ? contributeItem() : fulfillItem()"
+                        :text="
+                            item.allowContributions ? 'Contribute' : 'Fulfill'
+                        "
+                        @click="
+                            item.allowContributions
+                                ? contributeItem()
+                                : fulfillItem()
+                        "
                         variant="elevated"
                         :loading="loading"
                     />
@@ -122,7 +128,7 @@
 </template>
 
 <script>
-import { mdiAlert, mdiGift, mdiGiftOff } from "@mdi/js";
+import { mdiAlert, mdiGiftOffOutline, mdiGiftOutline } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
 import {
     VAlert,
@@ -171,8 +177,8 @@ export default {
             dialogOpen: false,
             loading: false,
             mdiAlert,
-            mdiGift,
-            mdiGiftOff,
+            mdiGiftOutline,
+            mdiGiftOffOutline,
             amount: null,
             name: "",
             user: useStore(userStore),

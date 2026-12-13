@@ -10,7 +10,7 @@
             <div class="site-brand bg-primary rounded-pill">
                 <v-btn
                     to="/dash/lists"
-                    :prepend-icon="mdiGift"
+                    :prepend-icon="mdiGiftOutline"
                     :active="false"
                     color=""
                     variant="text"
@@ -203,7 +203,7 @@ import {
     mdiAccountCircle,
     mdiCog,
     mdiFormatListBulleted,
-    mdiGift,
+    mdiGiftOutline,
     mdiHelpCircleOutline,
     mdiHistory,
     mdiPlus,
@@ -259,7 +259,7 @@ export default {
             mdiAccountCircle,
             mdiCog,
             mdiFormatListBulleted,
-            mdiGift,
+            mdiGiftOutline,
             mdiHelpCircleOutline,
             mdiHistory,
             mdiPlus,
@@ -275,7 +275,9 @@ export default {
         },
         quickCreateType() {
             if (this.$route.path.startsWith("/list/")) return "Item";
-            return this.selectedListType === "wedding" ? "Wedding List" : "List";
+            return this.selectedListType === "wedding"
+                ? "Wedding List"
+                : "List";
         },
         quickActionLabel() {
             return `Create ${this.quickCreateType === "Item" ? "an" : "a"} ${this.quickCreateType}`;
