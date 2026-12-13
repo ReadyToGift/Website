@@ -1,0 +1,272 @@
+---
+import WeddingItemActions from "@/components/wedding/WeddingItemActions.vue";
+import { getItemImageUrl, getWebsiteHostname } from "@/utils/listItems";
+
+const { item, list, wishlistOwner } = Astro.props;
+const showFulfillment = !wishlistOwner || list.spoilSurprises;
+const imageUrl = getItemImageUrl(item);
+const merchant = getWebsiteHostname(item.url) || null;
+const priceHasDecimals = Number(item.price) % 1 !== 0;
+const formattedPrice =
+    item.price != null && item.displayPrice
+        ? new Intl.NumberFormat("en-GB", {
+              currency: list.currency || "GBP",
+              maximumFractionDigits: priceHasDecimals ? 2 : 0,
+              minimumFractionDigits: priceHasDecimals ? 2 : 0,
+              style: "currency",
+          }).format(item.price)
+        : null;
+const contributionTotal = item.contributionTotal || 0;
+const formattedContributionTotal = item.contributionCount
+    ? new Intl.NumberFormat("en-GB", {
+          currency: list.currency || "GBP",
+          style: "currency",
+      }).format(contributionTotal)
+    : null;
+const contributionProgress =
+    item.price > 0 ? Math.min(100, (contributionTotal / item.price) * 100) : 0;
+const contributionProgressLabel =
+    contributionTotal > item.price && item.price > 0
+        ? `${new Intl.NumberFormat("en-GB", {
+              currency: list.currency || "GBP",
+              style: "currency",
+          }).format(contributionTotal - item.price)} over target`
+        : `${Math.round(contributionProgress)}%`;
+const itemForClient = {
+    allowContributions: item.allowContributions,
+    contributionCount: item.contributionCount,
+    contributionTotal: item.contributionTotal,
+    contributions: item.contributions,
+    description: item.description,
+    displayPrice: item.displayPrice,
+    fulfillment: item.fulfillment,
+    id: item.id,
+    image: item.image,
+    imageID: item.imageID,
+    price: item.price,
+    priority: item.priority,
+    title: item.title,
+    url: item.url,
+};
+const listForClient = {
+    currency: list.currency,
+    id: list.id,
+    private: list.private,
+    spoilSurprises: list.spoilSurprises,
+    type: list.type,
+};
+---
+
+<article
+    id={`item-${item.id}`}
+    class:list-item-fulfilled={showFulfillment && Boolean(item.fulfillment)}
+    class:list-item-no-image={!imageUrl}
+    class="wedding-item-card"
+    data-item-id={item.id}
+>
+    {imageUrl && (
+        <div class="item-image">
+            <img
+                src={imageUrl}
+                alt={item.title}
+                width="500"
+                height="500"
+                loading="lazy"
+                decoding="async"
+            />
+        </div>
+    )}
+    <div class="item-details">
+        <div class="item-copy">
+            {merchant && <p class="item-merchant">{merchant}</p>}
+            <h3>{item.title}</h3>
+            {item.description && (
+                <p class="item-description">{item.description}</p>
+            )}
+        </div>
+        <div class="item-bottom">
+            <div class="item-meta">
+                {formattedPrice && (
+                    <span class="item-price">{formattedPrice}</span>
+                )}
+                {showFulfillment && item.fulfillment?.name && (
+                    <span class="item-status">
+                        Fulfilled by {item.fulfillment.name}
+                    </span>
+                )}
+                {showFulfillment && formattedContributionTotal && (
+                    <span class="item-status">
+                        {formattedContributionTotal}
+                        {formattedPrice ? ` / ${formattedPrice}` : ""}{" "}
+                        contributed
+                    </span>
+                )}
+                {showFulfillment &&
+                    item.allowContributions &&
+                    item.price > 0 && (
+                        <div
+                            class="item-contribution-progress"
+                            role="progressbar"
+                            aria-label={`${item.title}: ${contributionProgressLabel} contributed`}
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow={Math.round(contributionProgress)}
+                        >
+                            <span
+                                style={`width: ${contributionProgress}%`}
+                            ></span>
+                        </div>
+                    )}
+                {item.priority && item.priority !== "none" && (
+                    <span class="item-status">{item.priority}</span>
+                )}
+            </div>
+            <div class="item-actions-slot">
+                <WeddingItemActions
+                    client:only="vue"
+                    currency={list.currency || "USD"}
+                    item={itemForClient}
+                    list={listForClient}
+                    showFulfillment={showFulfillment}
+                    wishlistOwner={wishlistOwner}
+                />
+            </div>
+        </div>
+    </div>
+</article>
+
+<style>
+.wedding-item-card {
+    display: grid;
+    grid-template-columns: minmax(13rem, 16.5rem) minmax(0, 1fr);
+    min-height: 17rem;
+    overflow: hidden;
+}
+
+.wedding-item-card.list-item-fulfilled {
+    filter: saturate(0.45);
+}
+
+.wedding-item-card.list-item-no-image {
+    grid-template-columns: 1fr;
+}
+
+.item-image {
+    background: #f2f2f0;
+    min-height: 17rem;
+}
+
+.item-image img {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+}
+
+.item-details {
+    background: var(--wedding-card, var(--wedding-surface));
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    justify-content: space-between;
+    padding: clamp(1.25rem, 2.3vw, 2rem);
+}
+
+.item-copy h3 {
+    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 0.65rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.item-merchant,
+.item-description {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.item-merchant {
+    font-family: var(--wedding-secondary-font, Georgia, serif);
+    font-size: 1.2rem;
+}
+
+.item-description {
+    margin-top: 1rem;
+}
+
+.item-bottom {
+    align-items: flex-end;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.item-meta {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.item-actions-slot {
+    min-height: 3.25rem;
+    min-width: 10rem;
+}
+
+.item-price {
+    font-family: var(--wedding-secondary-font, Georgia, serif);
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    line-height: 1;
+}
+
+.item-status {
+    color: rgb(25 28 32 / 0.7);
+    font-size: 0.875rem;
+    text-transform: capitalize;
+}
+
+.item-contribution-progress {
+    background: var(--wedding-surface-raised);
+    height: 0.35rem;
+    overflow: hidden;
+    width: min(100%, 15rem);
+}
+
+.item-contribution-progress span {
+    background: var(--wedding-accent);
+    display: block;
+    height: 100%;
+}
+
+:global(html[data-wedding-items-view="grid"] .wedding-items)
+    .wedding-item-card {
+    grid-template-columns: 1fr;
+}
+
+:global(html[data-wedding-items-view="grid"] .wedding-items) .item-image {
+    height: 16rem;
+    min-height: 0;
+}
+
+:global(html[data-wedding-items-view="grid"] .wedding-items) .item-bottom {
+    align-items: stretch;
+    flex-direction: column;
+}
+
+@media screen and (max-width: 768px) {
+    .wedding-item-card {
+        grid-template-columns: 1fr;
+    }
+
+    .item-image {
+        height: 15rem;
+        min-height: 0;
+    }
+
+    .item-bottom {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+</style>

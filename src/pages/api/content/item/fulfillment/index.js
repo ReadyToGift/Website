@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { fulfillments, items, lists } from "@/schema";
 import { MAX_TEXT_LENGTHS, sanitizeText } from "@/utils/validation";
+import { isListPublic } from "@/utils/weddingPublication";
 
 export const prerender = false;
 
@@ -20,6 +21,8 @@ const getItem = async (itemId) => {
             communityList: items.communityList,
             listAuthor: lists.author,
             listPrivate: lists.private,
+            listType: lists.type,
+            publicExpiry: lists.publicExpiry,
             spoilSurprises: lists.spoilSurprises,
         })
         .from(items)
@@ -50,7 +53,14 @@ export const POST = async (context) => {
                 400,
             );
         }
-        if (item.listPrivate && (!user || item.listAuthor !== user.id)) {
+        if (
+            !isListPublic({
+                private: item.listPrivate,
+                type: item.listType,
+                publicExpiry: item.publicExpiry,
+            }) &&
+            (!user || item.listAuthor !== user.id)
+        ) {
             return json({ message: "Unauthorized" }, 403);
         }
         if (user && item.listAuthor === user.id && !item.spoilSurprises) {
@@ -64,7 +74,10 @@ export const POST = async (context) => {
         }
 
         const isContribution = amount != null;
-        if (isContribution && !sanitizeText(name, MAX_TEXT_LENGTHS.fulfillmentName)) {
+        if (
+            isContribution &&
+            !sanitizeText(name, MAX_TEXT_LENGTHS.fulfillmentName)
+        ) {
             return json({ message: "Enter your name" }, 400);
         }
         if (
@@ -87,10 +100,7 @@ export const POST = async (context) => {
             .select({ id: fulfillments.id })
             .from(fulfillments)
             .where(
-                and(
-                    eq(fulfillments.item, itemId),
-                    isNull(fulfillments.amount),
-                ),
+                and(eq(fulfillments.item, itemId), isNull(fulfillments.amount)),
             );
         if (existingFulfillment) {
             return json(
@@ -106,7 +116,10 @@ export const POST = async (context) => {
             .insert(fulfillments)
             .values({
                 item: itemId,
-                name: sanitizeText(name || "", MAX_TEXT_LENGTHS.fulfillmentName),
+                name: sanitizeText(
+                    name || "",
+                    MAX_TEXT_LENGTHS.fulfillmentName,
+                ),
                 amount: isContribution ? Math.round(amount * 100) / 100 : null,
             })
             .returning();
@@ -158,6 +171,8 @@ export const DELETE = async (context) => {
                     amount: fulfillments.amount,
                     listAuthor: lists.author,
                     listPrivate: lists.private,
+                    listType: lists.type,
+                    publicExpiry: lists.publicExpiry,
                 })
                 .from(fulfillments)
                 .leftJoin(items, eq(items.id, fulfillments.item))
@@ -171,6 +186,8 @@ export const DELETE = async (context) => {
                     amount: fulfillments.amount,
                     listAuthor: lists.author,
                     listPrivate: lists.private,
+                    listType: lists.type,
+                    publicExpiry: lists.publicExpiry,
                 })
                 .from(fulfillments)
                 .leftJoin(items, eq(items.id, fulfillments.item))
@@ -186,12 +203,15 @@ export const DELETE = async (context) => {
         if (!fulfillment)
             return json({ message: "Fulfillment not found" }, 404);
         if (
-            fulfillment.listPrivate &&
+            !isListPublic({
+                private: fulfillment.listPrivate,
+                type: fulfillment.listType,
+                publicExpiry: fulfillment.publicExpiry,
+            }) &&
             (!user || fulfillment.listAuthor !== user.id)
         ) {
             return json({ message: "Unauthorized" }, 403);
         }
-
         await db
             .delete(fulfillments)
             .where(eq(fulfillments.id, fulfillment.id));

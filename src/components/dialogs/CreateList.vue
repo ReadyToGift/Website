@@ -1,7 +1,13 @@
 <template>
     <v-dialog
-        :max-width="$vuetify.display.mobile ? '100%' : '90%'"
-        :fullscreen="$vuetify.display.mobile ? true : false"
+        :max-width="
+            $vuetify.display.mobile
+                ? '100%'
+                : newList.type === 'wedding'
+                  ? '500px'
+                  : '90%'
+        "
+        :fullscreen="$vuetify.display.mobile"
         v-model="dialogOpen"
     >
         <template v-slot:activator="{ props: activatorProps }">
@@ -11,12 +17,12 @@
                 base-color="primary"
                 :variant="variant"
                 :disabled="disabled"
-                title="Create a new list"
+                :title="listType === 'wedding' ? 'Create a wedding list' : 'Create a new list'"
                 size="large"
                 rounded="pill"
                 v-if="!hideActivator && !$vuetify.display.mobile"
             >
-                Create List
+                {{ listType === "wedding" ? "Create Wedding List" : "Create List" }}
             </v-btn>
             <v-btn
                 v-bind="activatorProps"
@@ -24,31 +30,60 @@
                 base-color="primary"
                 :variant="variant"
                 :disabled="disabled"
-                title="Create a new list"
+                :title="listType === 'wedding' ? 'Create a wedding list' : 'Create a new list'"
                 rounded="pill"
                 v-else-if="!hideActivator"
             />
         </template>
 
         <template v-slot:default="{ isActive }">
-            <v-card title="New List">
-                <v-card-text>
+            <v-card
+                :title="
+                    newList.type === 'wedding'
+                        ? 'New Wedding Wishlist'
+                        : 'New List'
+                "
+            >
+                <v-card-text class="d-flex flex-column ga-4">
                     <ListFields v-model:list="newList" />
+                    <v-alert
+                        v-if="
+                            newList.type === 'wedding' && config.enableBilling
+                        "
+                        type="info"
+                        variant="tonal"
+                    >
+                        Create a private draft now.
+                        <template v-if="weddingPrice && weddingDurationMonths">
+                            Publishing costs {{ weddingPrice }} per list for
+                            {{ weddingDurationMonths }}
+                            {{
+                                weddingDurationMonths === 1 ? "month" : "months"
+                            }}.
+                        </template>
+                        <template v-else>
+                            See the price and publication term at checkout.
+                        </template>
+                    </v-alert>
                     <v-alert
                         v-if="alert"
                         type="error"
                         border="start"
-                        class="mt-4 min-w-0 overflow-visible flex-shrink-1"
+                        class="min-w-0 overflow-visible flex-shrink-1"
                         elevation="2"
                         :icon="mdiAlert"
                         :title="alert.title"
                         :text="alert.text"
                     />
                     <v-alert
-                        v-if="newList.private && privateListLimitReached"
+                        v-if="
+                            newList.type !== 'wedding' &&
+                            newList.private &&
+                            privateListLimitReached
+                        "
                         type="warning"
                         border="start"
-                        class="mt-4 min-w-0 overflow-visible flex-shrink-1"
+                        class="min-w-0 overflow-visible flex-shrink-1"
                         elevation="2"
                         variant="tonal"
                     >
@@ -88,10 +123,14 @@
                         </template>
                     </v-alert>
                     <v-alert
-                        v-if="!newList.private && publicListLimitReached"
+                        v-if="
+                            newList.type !== 'wedding' &&
+                            !newList.private &&
+                            publicListLimitReached
+                        "
                         type="warning"
                         border="start"
-                        class="mt-4 min-w-0 overflow-visible flex-shrink-1"
+                        class="min-w-0 overflow-visible flex-shrink-1"
                         elevation="2"
                         variant="tonal"
                     >
@@ -140,8 +179,12 @@
                         variant="elevated"
                         :loading="loading"
                         :disabled="
-                            (!newList.private && publicListLimitReached) ||
-                            (newList.private && privateListLimitReached)
+                            (newList.type !== 'wedding' &&
+                                !newList.private &&
+                                publicListLimitReached) ||
+                            (newList.type !== 'wedding' &&
+                                newList.private &&
+                                privateListLimitReached)
                         "
                     />
                 </v-card-actions>
@@ -165,10 +208,12 @@ import ListFields from "@/components/dialogs/fields/ListFields.vue";
 import {
     allLimits as allLimitsStore,
     billing as billingStore,
+    getWeddingProduct,
     privateListLimitReached as privateListLimitReachedStore,
     publicListLimitReached as publicListLimitReachedStore,
 } from "@/stores/billing";
 import { config as configStore } from "@/stores/config";
+import { formatMinorCurrency } from "@/stores/currency";
 import { userLists as userListsStore } from "@/stores/userLists";
 import { handleFetch } from "@/utils/handleFetch";
 
@@ -196,6 +241,10 @@ export default {
             type: Object,
             default: () => ({}),
         },
+        listType: {
+            type: String,
+            default: "standard",
+        },
         private: {
             type: Boolean,
             default: false,
@@ -212,15 +261,19 @@ export default {
             dialogOpen: false,
             listId: null,
             loading: false,
+            weddingPrice: null,
+            weddingDurationMonths: null,
             mdiAlert,
             mdiPlus,
             newList: {
                 currency: "GBP",
+                accentColor: "#083C62",
                 description: "",
                 private: this.private,
                 shortUrl: null,
                 title: "",
                 spoilSurprises: false,
+                type: "standard",
             },
             publicListLimitReached: useStore(publicListLimitReachedStore),
             privateListLimitReached: useStore(privateListLimitReachedStore),
@@ -229,26 +282,51 @@ export default {
             allLimits: useStore(allLimitsStore),
         };
     },
+    mounted() {
+        if (this.config.enableBilling) this.loadWeddingPrice();
+    },
     watch: {
         dialogOpen(open) {
             if (open === true) {
                 this.listId = this.list.id;
                 this.newList.private = this.private;
+                this.newList.type = this.listType;
             } else {
                 this.alert = false;
                 this.loading = false;
                 this.newList = {
                     currency: "GBP",
+                    accentColor: "#083C62",
                     description: "",
                     private: false,
                     shortUrl: null,
                     spoilSurprises: false,
                     title: "",
+                    type: "standard",
                 };
             }
         },
     },
     methods: {
+        async loadWeddingPrice() {
+            try {
+                const product = await getWeddingProduct();
+                const price = product?.price;
+                this.weddingDurationMonths = product?.durationMonths ?? null;
+
+                if (price?.price_amount != null && price.price_currency) {
+                    const formattedPrice = formatMinorCurrency(
+                        price.price_amount,
+                        price.price_currency,
+                    );
+                    this.weddingPrice = price.recurring_interval
+                        ? `${formattedPrice}/${price.recurring_interval}`
+                        : formattedPrice;
+                }
+            } catch (error) {
+                console.error("Failed to load wedding list pricing:", error);
+            }
+        },
         openDialog() {
             this.dialogOpen = true;
         },
@@ -262,6 +340,19 @@ export default {
                 };
                 this.loading = false;
                 return;
+            }
+
+            if (this.newList.type === "wedding") {
+                this.newList.private = true;
+                this.newList.spoilSurprises = false;
+                if (!this.newList.shortUrl) {
+                    this.alert = {
+                        text: "A short URL is required for wedding wishlists.",
+                        title: "Error",
+                    };
+                    this.loading = false;
+                    return;
+                }
             }
 
             const [createListData, createListError] = await handleFetch(
@@ -291,10 +382,13 @@ export default {
             });
 
             this.newList = {
+                currency: "USD",
                 description: "",
+                private: false,
                 shortUrl: "",
                 spoilSurprises: false,
                 title: "",
+                type: "standard",
             };
 
             this.dialogOpen = false;

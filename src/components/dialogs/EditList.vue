@@ -1,7 +1,7 @@
 <template>
     <v-dialog
         :max-width="$vuetify.display.mobile ? '100%' : '90%'"
-        :fullscreen="$vuetify.display.mobile ? true : false"
+        :fullscreen="$vuetify.display.mobile"
         v-model="dialogOpen"
         key="edit-list-dialog"
     >
@@ -11,11 +11,25 @@
                 :prepend-icon="mdiPencil"
                 variant="outlined"
                 color="primary"
-                v-if="!$vuetify.display.mobile"
+                v-if="!$vuetify.display.mobile && !compact"
             >
                 Edit
             </v-btn>
-            <v-btn v-bind="activatorProps" :icon="mdiPencil" v-else />
+            <v-btn
+                v-bind="activatorProps"
+                :prepend-icon="mdiPencil"
+                rounded="0"
+                variant="text"
+                v-else-if="compact"
+            >
+                Edit list
+            </v-btn>
+            <v-btn
+                v-bind="activatorProps"
+                :icon="mdiPencil"
+                title="Edit List"
+                v-else
+            />
         </template>
 
         <template v-slot:default="{ isActive }">
@@ -23,7 +37,8 @@
                 <v-card-text class="d-flex flex-column ga-4">
                     <ListFields
                         v-model:list="editedList"
-                        :previousValues="previousValues"
+                        :is-existing="Boolean(list.id)"
+                        :previous-values="previousValues"
                     />
                     <v-alert
                         v-if="alert"
@@ -38,7 +53,9 @@
                     />
                     <v-alert
                         v-if="
-                            editedList.private && privateListLimitReached.value
+                            editedList.type !== 'wedding' &&
+                            editedList.private &&
+                            privateListLimitReached.value
                         "
                         type="warning"
                         border="start"
@@ -83,7 +100,9 @@
                     </v-alert>
                     <v-alert
                         v-if="
-                            !editedList.private && publicListLimitReached.value
+                            editedList.type !== 'wedding' &&
+                            !editedList.private &&
+                            publicListLimitReached.value
                         "
                         type="warning"
                         border="start"
@@ -136,9 +155,11 @@
                         variant="elevated"
                         :loading="loading"
                         :disabled="
-                            (!editedList.private &&
+                            (editedList.type !== 'wedding' &&
+                                !editedList.private &&
                                 publicListLimitReached.value) ||
-                            (editedList.private &&
+                            (editedList.type !== 'wedding' &&
+                                editedList.private &&
                                 privateListLimitReached.value)
                         "
                     />
@@ -171,6 +192,11 @@ import { config as configStore } from "@/stores/config";
 import { create as createDialog } from "@/stores/dialogs";
 import { adjustCount } from "@/stores/userLists";
 import { handleFetch } from "@/utils/handleFetch";
+import {
+    DEFAULT_WEDDING_PRIMARY_FONT,
+    DEFAULT_WEDDING_SECONDARY_FONT,
+    normalizeWeddingFont,
+} from "@/utils/weddingFonts";
 
 export default {
     title: "ListDialog",
@@ -191,6 +217,10 @@ export default {
         variant: {
             type: String,
             default: "elevated",
+        },
+        compact: {
+            type: Boolean,
+            default: false,
         },
     },
     data() {
@@ -217,11 +247,30 @@ export default {
             if (open === true) {
                 this.editedList = {
                     currency: this.list.currency,
+                    ...(this.list.type === "wedding"
+                        ? {
+                              accentColor: this.list.accentColor || "#083C62",
+                              primaryFont: normalizeWeddingFont(
+                                  this.list.primaryFont,
+                                  DEFAULT_WEDDING_PRIMARY_FONT,
+                              ),
+                              secondaryFont: normalizeWeddingFont(
+                                  this.list.secondaryFont,
+                                  DEFAULT_WEDDING_SECONDARY_FONT,
+                              ),
+                          }
+                        : {}),
                     description: this.list.description,
                     private: this.list.private,
                     shortUrl: this.list.shortUrl,
                     title: this.list.title,
                     spoilSurprises: this.list.spoilSurprises,
+                    registryTitle: this.list.registryTitle || "",
+                    type: this.list.type || "standard",
+                    weddingDate: this.list.weddingDate || "",
+                    weddingSections: structuredClone(
+                        this.list.weddingSections || [],
+                    ),
                 };
                 this.previousValues = { ...this.editedList };
                 this.listId = this.list.id;
@@ -240,7 +289,19 @@ export default {
             this.alert = false;
             this.loading = true;
 
-            if (this.editedList.private) {
+            if (
+                this.editedList.type === "wedding" &&
+                !this.editedList.shortUrl
+            ) {
+                this.alert = {
+                    text: "A short URL is required for wedding wishlists.",
+                    title: "Error",
+                };
+                this.loading = false;
+                return;
+            }
+
+            if (this.editedList.private && this.editedList.type !== "wedding") {
                 this.editedList.shortUrl = null;
 
                 const resp = await this.createDialog({
@@ -302,11 +363,11 @@ export default {
 
             if (this.previousValues.private !== this.editedList.private) {
                 if (this.editedList.private) {
-                    adjustCount(true, 1);
-                    adjustCount(false, -1);
+                    adjustCount(true, 1, this.list.type === "wedding");
+                    adjustCount(false, -1, this.list.type === "wedding");
                 } else {
-                    adjustCount(false, 1);
-                    adjustCount(true, -1);
+                    adjustCount(false, 1, this.list.type === "wedding");
+                    adjustCount(true, -1, this.list.type === "wedding");
                 }
             }
 

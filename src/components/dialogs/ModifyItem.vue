@@ -9,6 +9,7 @@
                 <v-btn
                     v-bind="activatorProps"
                     :icon="mdiPencil"
+                    aria-label="Edit item"
                     base-color="primary"
                     :variant="variant"
                 />
@@ -75,6 +76,7 @@
                         :disabled="!modifiedItem.url"
                         @click="autofill"
                         v-if="
+                            (weddingList && !isCommunityItem) ||
                             (billing.isPro && limits.autofill) ||
                             (!isCommunityItem &&
                                 (limits.autofill ||
@@ -82,7 +84,7 @@
                         "
                     >
                         Autofill
-                        <template v-if="!limits.autofill">
+                        <template v-if="!weddingList && !limits.autofill">
                             ({{ autofillUsage.remainingAllowance }}/{{
                                 autofillUsage.totalAllowance
                             }})
@@ -179,6 +181,10 @@ export default {
             default: "elevated",
         },
         wishlistOwner: {
+            type: Boolean,
+            default: false,
+        },
+        weddingList: {
             type: Boolean,
             default: false,
         },
@@ -295,7 +301,7 @@ export default {
             this.dialogOpen = true;
         },
         async autofill() {
-            if (!this.limits.autofill) {
+            if (!this.weddingList && !this.limits.autofill) {
                 if (this.autofillUsage.remainingAllowance > 0) {
                     const useAutofill = await this.createDialog({
                         async: true,

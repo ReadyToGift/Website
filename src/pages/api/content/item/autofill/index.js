@@ -13,8 +13,8 @@ import {
     ENABLE_BILLING,
     POLAR_ACCESS_TOKEN,
 } from "astro:env/server";
-import { eq } from "drizzle-orm";
 import { createPolar } from "@polar-sh/sdk/2026-10";
+import { eq } from "drizzle-orm";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import { TidyURL } from "tidy-url";
 import { requireAuth } from "@/auth";
@@ -305,22 +305,21 @@ export const POST = async (context) => {
                 );
             }
 
-            const [{ limits, isPro }, list] =
-                await Promise.all([
-                    getUserLimits({ user }),
-                    listId
-                        ? db
-                              .select({ author: lists.author })
-                              .from(lists)
-                              .where(eq(lists.id, listId))
-                              .get()
-                        : Promise.resolve(null),
-                ]);
+            const [{ limits, isPro }, list] = await Promise.all([
+                getUserLimits({ user }),
+                listId
+                    ? db
+                          .select({ author: lists.author, type: lists.type })
+                          .from(lists)
+                          .where(eq(lists.id, listId))
+                          .get()
+                    : Promise.resolve(null),
+            ]);
             const isCommunityItem = !list || list.author !== userID;
-
-            let autofillEnabled = isCommunityItem
+            const weddingList = !isCommunityItem && list.type === "wedding";
+            let autofillEnabled = weddingList || (isCommunityItem
                 ? isPro && limits.autofill
-                : limits.autofill;
+                : limits.autofill);
 
             let consumedUnits = 0;
 

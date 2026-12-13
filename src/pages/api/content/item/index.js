@@ -29,6 +29,7 @@ const getItem = async (itemId) => {
             contributorName: users.name,
             listId: items.list,
             listAuthor: lists.author,
+            listType: lists.type,
             imageID: items.imageID,
         })
         .from(items)
@@ -148,12 +149,25 @@ export const POST = async (context) => {
                 id: lists.id,
                 author: lists.author,
                 private: lists.private,
+                type: lists.type,
             })
             .from(lists)
             .where(eq(lists.id, listId));
         if (!list) return json({ message: "List not found" }, 404);
 
-        const communityItem = Boolean(communityList && contributorId);
+        const communityItem = Boolean(communityList);
+        if (communityItem && list.type === "wedding") {
+            return json(
+                { message: "Wedding lists do not support community items" },
+                400,
+            );
+        }
+        if (
+            communityItem &&
+            (communityList !== listId || contributorId !== user.id)
+        ) {
+            return json({ message: "Invalid community item" }, 400);
+        }
         if (communityItem && list.private) {
             return json(
                 { message: "Cannot add an item to a private list" },
@@ -164,15 +178,18 @@ export const POST = async (context) => {
             return json({ message: "Unauthorized" }, 403);
         }
         if (!communityItem) {
-            const { limits } = await getUserLimits({
-                user,
-            });
-            const itemCount = await getItemCount(listId);
-            if (
-                limits.itemsPerList !== -1 &&
-                itemCount >= limits.itemsPerList
-            ) {
-                return json({ message: "Item limit for list reached" }, 400);
+            if (list.type !== "wedding") {
+                const { limits } = await getUserLimits({ user });
+                const itemCount = await getItemCount(listId);
+                if (
+                    limits.itemsPerList !== -1 &&
+                    itemCount >= limits.itemsPerList
+                ) {
+                    return json(
+                        { message: "Item limit for list reached" },
+                        400,
+                    );
+                }
             }
         }
 
@@ -183,11 +200,10 @@ export const POST = async (context) => {
                 .insert(items)
                 .values({
                     communityList: communityList || null,
-                    contributor: contributorId || null,
+                    contributor: communityItem ? user.id : null,
                     description: cleanDescription || null,
                     displayPrice: Boolean(displayPrice),
-                    allowContributions:
-                        !communityItem && allowContributions,
+                    allowContributions: !communityItem && allowContributions,
                     image:
                         image && isSafeHttpUrl(image)
                             ? sanitizeText(image, MAX_TEXT_LENGTHS.url)
@@ -300,12 +316,24 @@ export const PUT = async (context) => {
         }
 
         const [targetList] = await db
-            .select({ id: lists.id, author: lists.author })
+            .select({ id: lists.id, author: lists.author, type: lists.type })
             .from(lists)
             .where(eq(lists.id, targetListId));
         if (!targetList) return json({ message: "List not found" }, 404);
 
         const moving = !isCommunityItem(item) && targetListId !== item.listId;
+        if (
+            moving &&
+            (item.listType === "wedding" || targetList.type === "wedding")
+        ) {
+            return json(
+                {
+                    message:
+                        "Items cannot be moved into or out of wedding lists",
+                },
+                400,
+            );
+        }
         if (moving && targetList.author !== user.id) {
             return json({ message: "Unauthorized" }, 403);
         }

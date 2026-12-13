@@ -1,6 +1,12 @@
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { passkey } from "@better-auth/passkey";
-import { checkout, polar, portal, usage } from "@polar-sh/better-auth";
+import {
+    checkout,
+    polar,
+    portal,
+    usage,
+    webhooks,
+} from "@polar-sh/better-auth";
 import { createPolarCore } from "@polar-sh/sdk/2026-10";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -11,6 +17,10 @@ import * as schema from "@/auth-schema";
 import { db } from "@/db";
 import { deleteCache, getCache, setCache } from "@/server/cache";
 import { waitUntil } from "@/server/platform";
+import {
+    recordWeddingPayment,
+    recordWeddingRefund,
+} from "@/server/weddingPayments";
 import { getVersionedAvatarPath } from "@/utils/avatar-url";
 import { sendEmail } from "@/utils/email/index";
 
@@ -28,6 +38,8 @@ export const createAuth = ({
     betterAuthSecret,
     polarAccessToken,
     polarProProductId,
+    polarWeddingProductId,
+    polarWebhookSecret,
     isOAuthAdmin = () => false,
 }) => {
     if (!betterAuthSecret) throw new Error("Missing BETTER_AUTH_SECRET");
@@ -131,6 +143,23 @@ export const createAuth = ({
                     }),
                     portal(),
                     usage(),
+                    ...(polarWebhookSecret
+                        ? [
+                              webhooks({
+                                  secret: polarWebhookSecret,
+                                  onOrderPaid: (event) =>
+                                      recordWeddingPayment(
+                                          event,
+                                          polarWeddingProductId,
+                                      ),
+                                  onOrderRefunded: (event) =>
+                                      recordWeddingRefund(
+                                          event,
+                                          polarWeddingProductId,
+                                      ),
+                              }),
+                          ]
+                        : []),
                 ],
             }),
         );

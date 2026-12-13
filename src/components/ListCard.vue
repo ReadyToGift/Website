@@ -1,9 +1,18 @@
 <template>
     <v-card
         :to="
-            props.header || props.type === 'selectable'
+            props.header ||
+            props.type === 'selectable' ||
+            props.list.type === 'wedding'
                 ? undefined
-                : `/list/${props.list.id}${quickCreateURL && ownList ? `?quickCreateURL=${props.quickCreateURL}` : ''}`
+                : listPath
+        "
+        :href="
+            !props.header &&
+            props.type !== 'selectable' &&
+            props.list.type === 'wedding'
+                ? listPath
+                : undefined
         "
         variant="flat"
         :color="props.selected ? 'primary-container' : 'surface-container-low'"
@@ -82,6 +91,13 @@
                         {{ list.authorName }}
                     </v-chip>
                     <v-chip
+                        v-if="list.type === 'wedding' && ownList"
+                        variant="outlined"
+                        rounded
+                    >
+                        {{ isListPublic(list) ? "Published" : "Draft" }}
+                    </v-chip>
+                    <v-chip
                         :prepend-icon="mdiFileDocumentMultiple"
                         variant="flat"
                         color="surface-container-high"
@@ -90,12 +106,19 @@
                         v-if="list.itemCount !== null"
                     >
                         {{
-                            ownList && limits.itemsPerList > 0
+                            ownList &&
+                            list.type !== "wedding" &&
+                            limits.itemsPerList > 0
                                 ? `${list.itemCount}/${limits.itemsPerList}`
                                 : `${list.itemCount}`
                         }}
                         items
-                        <div class="progress" v-if="config.enableBilling">
+                        <div
+                            class="progress"
+                            v-if="
+                                config.enableBilling && list.type !== 'wedding'
+                            "
+                        >
                             <v-progress-linear
                                 :max="limits.itemsPerList"
                                 :model-value="list.itemCount"
@@ -214,6 +237,7 @@ import {
     mdiUpdate,
 } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
+import { computed } from "vue";
 import {
     VAlert,
     VCard,
@@ -230,12 +254,27 @@ import { limits as limitsStore } from "@/stores/billing";
 import { config as configStore } from "@/stores/config";
 import { formatter as currencyFormatter } from "@/stores/currency";
 import { $prefs } from "@/stores/prefs";
+import { isListPublic } from "@/utils/weddingPublication";
 import DeleteList from "./dialogs/DeleteList.vue";
 import EditList from "./dialogs/EditList.vue";
 
 const prefs = useStore($prefs);
 const user = useStore(userStore);
 const limits = useStore(limitsStore);
+
+const listPath = computed(() => {
+    const path =
+        props.list.type === "wedding" && props.list.shortUrl
+            ? `/wedding/${props.list.shortUrl}`
+            : `/list/${props.list.id}`;
+
+    return (
+        path +
+        (props.quickCreateURL && props.ownList
+            ? `?quickCreateURL=${props.quickCreateURL}`
+            : "")
+    );
+});
 
 import VueMarkdown from "vue-markdown-render";
 

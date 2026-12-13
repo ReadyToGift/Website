@@ -6,6 +6,7 @@ const {
     description = "Create and share your wishlists with ReadyTo.Gift.",
     url = Astro.url.href,
     image = new URL("/web-app-manifest-512x512.png", Astro.url).href,
+    bodyStyle,
 } = Astro.props;
 const initialTheme = Astro.locals.user?.darkMode === true ? "dark" : "light";
 const { background, "on-background": foreground } = themes[initialTheme].colors;
@@ -240,7 +241,7 @@ const { background, "on-background": foreground } = themes[initialTheme].colors;
             media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
         >
     </head>
-    <body>
+    <body style={bodyStyle}>
         <slot />
     </body>
 </html>

@@ -48,14 +48,27 @@ const buildCommit =
     })();
 const buildDate = new Date().toISOString();
 
+const r2ImageHost = process.env.CLOUDFLARE_R2_ENDPOINT
+    ? new URL(process.env.CLOUDFLARE_R2_ENDPOINT).hostname
+    : null;
+const imageHosts = [
+    r2ImageHost,
+    "localhost",
+    "127.0.0.1",
+    new URL(`https://${domain}`).hostname,
+].filter(Boolean);
 const port = process.env.PORT || 4321;
 
 // https://astro.build/config
 export default defineConfig({
     site: `https://${domain}`,
+    image: {
+        domains: imageHosts,
+    },
     adapter: isCloudflare
         ? cloudflare({
               sessionKVBindingName: "SESSION",
+              imageService: "custom", // sharp
           })
         : node({
               mode: "standalone",
@@ -140,6 +153,11 @@ export default defineConfig({
                 access: "secret",
                 default: -1,
             }),
+            WEDDING_MAX_SECTIONS: envField.number({
+                context: "server",
+                access: "secret",
+                default: 12,
+            }),
             FREE_TIER_ENABLE_AUTOFILL: envField.boolean({
                 context: "server",
                 access: "secret",
@@ -182,6 +200,16 @@ export default defineConfig({
                 optional: true,
             }),
             POLAR_PRO_PRODUCT_ID: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
+            POLAR_WEDDING_PRODUCT_ID: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
+            POLAR_WEBHOOK_SECRET: envField.string({
                 context: "server",
                 access: "secret",
                 optional: true,

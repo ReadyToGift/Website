@@ -15,27 +15,31 @@ const open = ref(false);
 
 const user = useStore(userStore);
 const widget = shallowRef(null);
-const verifiedUserId = computed(() =>
-    user.value?.emailVerified ? user.value.id : null,
-);
+const userId = computed(() => user.value?.id ?? null);
 let unmounted = false;
 let pendingOpen;
+let identityRequest;
+let identityAbort;
 
-watch(
-    [widget, verifiedUserId],
-    async ([sdk, userId], [, previousUserId], onCleanup) => {
-        if (!sdk || !props.ssoEnabled) return;
-        if (previousUserId && previousUserId !== userId) sdk.logout();
-        if (!userId) return;
+const identifyUser = () => {
+    identityAbort?.abort();
+    if (!widget.value || !props.ssoEnabled) return;
 
-        const request = new AbortController();
-        onCleanup(() => request.abort());
+    const sdk = widget.value;
+    const request = new AbortController();
+    identityAbort = request;
+    identityRequest = (async () => {
         try {
             const response = await fetch("/api/quackback/token", {
                 method: "POST",
+                credentials: "same-origin",
                 signal: request.signal,
             });
-            if (!response.ok) return;
+            if (response.status === 401) return;
+            if (!response.ok) {
+                console.error("Failed to identify Quackback user:", response.status);
+                return;
+            }
 
             const { ssoToken } = await response.json();
             if (!request.signal.aborted) sdk.identify({ ssoToken });
@@ -43,12 +47,19 @@ watch(
             if (!request.signal.aborted)
                 console.error("Failed to identify Quackback user:", error);
         }
-    },
-    { flush: "sync" },
-);
+    })();
+    return identityRequest;
+};
+
+watch(userId, (currentId, previousId) => {
+    if (!widget.value) return;
+    if (previousId && previousId !== currentId) widget.value.logout();
+    identifyUser();
+});
 
 onUnmounted(() => {
     unmounted = true;
+    identityAbort?.abort();
     widget.value?.destroy();
 });
 
@@ -80,9 +91,20 @@ const toggleQuackback = async () => {
             });
             Quackback.on("open", () => (open.value = true));
             Quackback.on("close", () => (open.value = false));
+            Quackback.on("identify", ({ success, error }) => {
+                if (!success)
+                    console.error("Quackback rejected user identification:", error);
+            });
             widget.value = Quackback;
         }
 
+        identifyUser();
+        let pendingIdentity;
+        do {
+            pendingIdentity = identityRequest;
+            await pendingIdentity;
+        } while (pendingIdentity !== identityRequest);
+        if (unmounted || pendingOpen !== request) return;
         widget.value.open({ view: "home" });
     } catch (error) {
         if (!unmounted && pendingOpen === request) {

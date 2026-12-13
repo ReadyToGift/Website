@@ -13,6 +13,7 @@
                         ref="createListDialog"
                         @createList="createList"
                         :private="tab === 'private'"
+                        :list-type="tab === 'wedding' ? 'wedding' : 'standard'"
                         :hide-activator="$vuetify.display.mobile"
                     />
                 </template>
@@ -108,13 +109,17 @@
                     >
                         <template v-if="loading"> - </template>
                         <template v-else>
-                            {{ userLists.listCount.public }}
                             <template
                                 v-if="
                                     limits.publicLists && limits.publicLists > 0
                                 "
                             >
-                                / {{ limits.publicLists }}
+                                {{ userLists.quotaCount.public }}/{{
+                                    limits.publicLists
+                                }}
+                            </template>
+                            <template v-else>
+                                {{ userLists.listCount.public }}
                             </template>
                         </template>
                     </v-chip>
@@ -134,16 +139,35 @@
                     >
                         <template v-if="loading"> - </template>
                         <template v-else>
-                            {{ userLists.listCount.private }}
                             <template
                                 v-if="
                                     limits.privateLists &&
                                     limits.privateLists > 0
                                 "
                             >
-                                / {{ limits.privateLists }}
+                                {{ userLists.quotaCount.private }}/{{
+                                    limits.privateLists
+                                }}
+                            </template>
+                            <template v-else>
+                                {{ userLists.listCount.private }}
                             </template>
                         </template>
+                    </v-chip>
+                </v-tab>
+                <v-tab
+                    value="wedding"
+                    :prepend-icon="mdiHeart"
+                    :disabled="!!quickCreateURL"
+                >
+                    Wedding {{ $vuetify.display.mobile ? "" : "Lists" }}
+                    <v-chip
+                        rounded="pill"
+                        variant="tonal"
+                        :class="$vuetify.display.mobile ? 'mt-2 mb-2' : 'ml-2'"
+                        :size="$vuetify.display.mobile ? 'x-small' : 'small'"
+                    >
+                        {{ weddingLists.length }}
                     </v-chip>
                 </v-tab>
             </v-tabs>
@@ -205,6 +229,19 @@
                         <v-skeleton-loader type="list-item-two-line" />
                     </template>
                 </v-tabs-window-item>
+                <v-tabs-window-item value="wedding">
+                    <v-list>
+                        <ListCard
+                            v-for="list in weddingLists"
+                            :key="list.id"
+                            :list="list"
+                            :own-list="true"
+                        />
+                    </v-list>
+                    <v-alert v-if="!loading && !weddingLists.length" type="info" border="start" dense>
+                        Create a wedding wishlist to get started.
+                    </v-alert>
+                </v-tabs-window-item>
             </v-tabs-window>
         </v-sheet>
         <template v-else-if="!loading">
@@ -231,11 +268,12 @@
 import {
     mdiEarth,
     mdiLock,
+    mdiHeart,
     mdiSortAscending,
     mdiSortDescending,
 } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import CreateList from "@/components/dialogs/CreateList.vue";
 import ListCard from "@/components/ListCard.vue";
@@ -243,7 +281,7 @@ import PWAPrompt from "@/components/PWAPrompt.vue";
 import { user as userStore } from "@/stores/auth";
 import { limits as limitsStore } from "@/stores/billing";
 import { create as createDialog } from "@/stores/dialogs";
-import { quickAction } from "@/stores/quickActions";
+import { quickAction, selectedListType } from "@/stores/quickActions";
 import { $prefs, updatePrefs as updateUserPrefs } from "@/stores/prefs";
 import {
     setCount as setListsCount,
@@ -289,7 +327,16 @@ watch(pendingQuickAction, (request) => {
 });
 
 const savedLists = computed(() =>
-    lists.value.filter((list) => prefs.value.savedLists?.includes(list.id)),
+    lists.value.filter(
+        (list) =>
+            prefs.value.savedLists?.includes(list.id) &&
+            !(list.type === "wedding" && list.author === user.value?.id),
+    ),
+);
+const weddingLists = computed(() =>
+    lists.value.filter(
+        (list) => list.type === "wedding" && list.author === user.value?.id,
+    ),
 );
 const sorting = ref({
     typeOptions: [
@@ -300,16 +347,30 @@ const sorting = ref({
     ],
 });
 const tab = ref("public");
+watch(
+    [tab, () => props.savedOnly],
+    ([selectedTab, savedOnly]) => {
+        selectedListType.set(!savedOnly && selectedTab === "wedding" ? "wedding" : "standard");
+    },
+    { immediate: true },
+);
+onUnmounted(() => selectedListType.set("standard"));
 
 const privateLists = computed(() => {
     return lists.value.filter(
-        (list) => list.private && !prefs.value.savedLists?.includes(list.id),
+        (list) =>
+            list.type !== "wedding" &&
+            list.private &&
+            !prefs.value.savedLists?.includes(list.id),
     );
 });
 
 const publicLists = computed(() => {
     return lists.value.filter(
-        (list) => !list.private && !prefs.value.savedLists?.includes(list.id),
+        (list) =>
+            list.type !== "wedding" &&
+            !list.private &&
+            !prefs.value.savedLists?.includes(list.id),
     );
 });
 
@@ -319,11 +380,15 @@ const createList = (data) => {
         query.quickCreateURL = quickCreateURL.value;
     }
     const urlSearchParams = new URLSearchParams(query).toString();
+    const listPath =
+        data.list.type === "wedding" && data.list.shortUrl
+            ? `/wedding/${data.list.shortUrl}`
+            : `/list/${data.list.id}`;
     if (urlSearchParams.length) {
-        router.push(`/list/${data.list.id}?` + urlSearchParams);
+        router.push(`${listPath}?${urlSearchParams}`);
         return;
     }
-    router.push(`/list/${data.list.id}`);
+    router.push(listPath);
 };
 
 const getLists = async () => {
@@ -376,11 +441,19 @@ const getLists = async () => {
         return;
     }
 
-    lists.value = listsResponse.lists;
+    lists.value = [
+        ...new Map(listsResponse.lists.map((list) => [list.id, list])).values(),
+    ];
 
     setListsCount({
         private: privateLists.value.length,
         public: publicLists.value.length,
+        quotaPrivate: privateLists.value.filter(
+            (list) => list.type === "standard",
+        ).length,
+        quotaPublic: publicLists.value.filter(
+            (list) => list.type === "standard",
+        ).length,
     });
 
     loading.value = false;

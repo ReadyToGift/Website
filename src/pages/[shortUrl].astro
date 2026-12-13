@@ -1,5 +1,5 @@
 ---
-import { eq } from "drizzle-orm";
+import { and, eq, gt, ne, or } from "drizzle-orm";
 import { db } from "@/db";
 import { lists } from "@/schema";
 
@@ -10,7 +10,13 @@ export const prerender = false;
 const [list] = await db
     .select({ id: lists.id })
     .from(lists)
-    .where(eq(lists.shortUrl, shortUrl));
+    .where(
+        and(
+            eq(lists.shortUrl, shortUrl),
+            eq(lists.private, false),
+            or(ne(lists.type, "wedding"), gt(lists.publicExpiry, new Date())),
+        ),
+    );
 
 if (!list) {
     return new Response("Not Found", { status: 404 });

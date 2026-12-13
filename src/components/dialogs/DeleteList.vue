@@ -1,7 +1,7 @@
 <template>
     <v-dialog
         :max-width="$vuetify.display.mobile ? '100%' : '500px'"
-        :fullscreen="$vuetify.display.mobile ? true : false"
+        :fullscreen="$vuetify.display.mobile"
         v-model="dialogOpen"
         key="delete-list-dialog"
     >
@@ -12,9 +12,19 @@
                 title="Delete List"
                 color="error"
                 variant="outlined"
-                v-if="!$vuetify.display.mobile"
+                v-if="!$vuetify.display.mobile && !compact"
             >
                 Delete
+            </v-btn>
+            <v-btn
+                v-bind="activatorProps"
+                :prepend-icon="mdiDelete"
+                color="error"
+                rounded="0"
+                variant="text"
+                v-else-if="compact"
+            >
+                Delete list
             </v-btn>
             <v-btn
                 v-bind="activatorProps"
@@ -88,6 +98,10 @@ export default {
             type: String,
             default: "elevated",
         },
+        compact: {
+            type: Boolean,
+            default: false,
+        },
     },
     data() {
         return {
@@ -135,7 +149,11 @@ export default {
                     return;
                 }
 
-                adjustCount(this.list.private, -1);
+                adjustCount(
+                    this.list.private,
+                    -1,
+                    this.list.type === "wedding",
+                );
 
                 clientRouter.push("/dash/lists");
 
