@@ -213,10 +213,12 @@ const handleUpdate = ({ list: updatedList }) => {
 .wedding-share-button.is-standalone {
     background: var(--wedding-paper, #fff);
     border: 1px solid var(--wedding-accent, #083c62);
+    border-left: 0;
     color: var(--wedding-accent, #083c62);
     font-size: 0.95rem;
     letter-spacing: normal;
     min-height: 3rem;
+    padding-inline: 1rem;
     text-transform: none;
 }
 .wedding-share-button.is-standalone:hover,

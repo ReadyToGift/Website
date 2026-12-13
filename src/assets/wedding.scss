@@ -106,6 +106,16 @@ header.wedding-page .brand {
     font-weight: 400;
 }
 
+@media (max-width: 768px) {
+    header.wedding-page {
+        padding-block: 0.5rem;
+    }
+
+    header.wedding-page .brand {
+        font-size: 1.05rem;
+    }
+}
+
 .wedding-theme {
     --wedding-paper: #f8f7f0;
     --wedding-card: color-mix(in srgb, var(--wedding-accent) 11%, white);
@@ -127,6 +137,11 @@ header.wedding-page .brand {
     font-family: var(--wedding-secondary-font, Georgia, serif) !important;
 }
 
+.wedding-theme .v-btn:not(.v-btn--icon) {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+}
+
 .wedding-heading {
     grid-column: content;
     padding: 2.1rem 1rem 2.7rem;
@@ -135,7 +150,7 @@ header.wedding-page .brand {
 
 .wedding-heading h1 {
     color: var(--wedding-accent);
-    font-size: clamp(3rem, 5vw, 4.25rem);
+    font-size: clamp(4rem, 7vw, 6rem);
     line-height: 1.12;
     margin: 0 0 0.9rem;
 }
@@ -147,7 +162,7 @@ header.wedding-page .brand {
     gap: 0.55rem;
     justify-content: center;
     font-family: var(--wedding-secondary-font, Georgia, serif);
-    font-size: clamp(1.35rem, 2.25vw, 2rem);
+    font-size: clamp(1.1rem, 1.8vw, 1.6rem);
     line-height: 1.2;
 }
 
@@ -183,12 +198,12 @@ header.wedding-page .brand {
 
 .wedding-theme > .wedding-section {
     grid-column: content;
-    margin-top: 6rem;
+    margin-top: 4rem;
     min-width: 0;
 }
 
 .wedding-theme > .wedding-section + .wedding-section {
-    margin-top: 7.5rem;
+    margin-top: 5rem;
 }
 
 .wedding-theme > .wedding-section.list-section-image {
@@ -206,7 +221,7 @@ header.wedding-page .brand {
 
 .wedding-registry {
     grid-column: content;
-    margin-top: 7rem;
+    margin-top: 4.5rem;
     min-width: 0;
 }
 
@@ -242,12 +257,12 @@ header.wedding-page .brand {
 }
 
 .registry-groups {
-    margin-top: 5rem;
+    margin-top: 2.5rem;
 }
 
 .registry-group-title {
     border-bottom: 1px solid var(--wedding-accent-light);
-    font-size: clamp(2rem, 3vw, 2.6rem);
+    font-size: clamp(3rem, 5vw, 4.25rem);
     line-height: 1.2;
     margin: 0;
     padding: 0 0 0.5rem 0.5rem;
@@ -256,8 +271,8 @@ header.wedding-page .brand {
 .wedding-items {
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
-    margin: 1.5rem 0 3.5rem;
+    gap: 1.25rem;
+    margin: 1rem 0 2.5rem;
 }
 
 html[data-wedding-items-view="grid"] .registry-groups {
@@ -288,6 +303,18 @@ html[data-wedding-items-view="grid"] .registry-group-title {
 .wedding-items-header .view-toggle-slot {
     flex: 0 0 auto;
     height: 3rem;
+}
+
+@media (max-width: 768px) {
+    .wedding-items-header .view-toggle-slot {
+        display: none;
+    }
+
+    .wedding-items-header .items-controls:has(.view-toggle-slot):not(
+            :has(.create-item-slot)
+        ) {
+        display: none;
+    }
 }
 
 .empty-registry {
@@ -338,9 +365,53 @@ html[data-wedding-items-view="grid"] .registry-group-title {
     gap: clamp(1.5rem, 6vw, 6rem);
 }
 
+/* Keep the mobile registry in its compact, readable list layout even when a
+   visitor selected grid view on a wider screen. */
+@media (max-width: 768px) {
+    html[data-wedding-items-view="grid"] .registry-groups {
+        display: block;
+    }
+
+    html[data-wedding-items-view="grid"] .registry-group,
+    html[data-wedding-items-view="grid"] .wedding-items {
+        display: flex;
+    }
+
+    html[data-wedding-items-view="grid"] .registry-group {
+        flex-direction: column;
+    }
+
+    html[data-wedding-items-view="grid"] .wedding-items {
+        flex-direction: column;
+    }
+
+    html[data-wedding-items-view="grid"] .registry-group-title {
+        display: block;
+    }
+
+    html[data-wedding-items-view="grid"] .wedding-item-card {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 768px) {
     .wedding-heading {
-        padding-block: 2.25rem 2.5rem;
+        padding-block: 1.5rem 1.75rem;
+    }
+
+    .wedding-heading h1 {
+        font-size: clamp(2.75rem, 11vw, 3.5rem);
+        margin-bottom: 0.65rem;
+    }
+
+    .wedding-heading .subheader {
+        flex-direction: column;
+        gap: 0.2rem;
+        font-size: 1.15rem;
+    }
+
+    .wedding-subheader-separator {
+        display: none;
     }
 
     .wedding-gallery {
@@ -357,19 +428,20 @@ html[data-wedding-items-view="grid"] .registry-group-title {
     }
 
     .wedding-theme > .wedding-section {
-        margin-top: 4rem;
+        margin-top: 2.75rem;
     }
 
     .wedding-theme > .wedding-section + .wedding-section {
-        margin-top: 5rem;
+        margin-top: 3.5rem;
     }
 
     .wedding-registry {
-        margin-top: 5rem;
+        margin-top: 3.5rem;
     }
 
     .wedding-footer-inner {
         gap: 1rem;
+        justify-content: space-between;
     }
 }
 
@@ -387,7 +459,17 @@ html[data-wedding-items-view="grid"] .registry-group-title {
     }
 
     .wedding-footer-inner {
-        align-items: flex-start;
-        flex-direction: column;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+    }
+
+    .wedding-footer a {
+        font-size: 0.95rem;
+    }
+
+    .wedding-footer nav {
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
     }
 }

@@ -5,15 +5,14 @@
         v-slot="{ open, toggle }"
     >
         <v-btn
+            :icon="mdiHelpCircleOutline"
             :href="instanceUrl ? undefined : 'mailto:support@readyto.gift'"
+            aria-label="Support"
             :aria-expanded="instanceUrl ? open : undefined"
-            :prepend-icon="mdiHelpCircleOutline"
             :color="accentColor"
             variant="flat"
             @click="toggle"
-        >
-            Support
-        </v-btn>
+        />
     </QuackbackSupport>
 </template>
 

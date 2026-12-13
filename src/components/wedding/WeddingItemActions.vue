@@ -208,13 +208,15 @@ const reloadRegistry = () => reloadAtWeddingAnchor();
     border-color: var(--wedding-accent, #083c62);
     box-shadow: none;
     color: var(--wedding-accent, #083c62);
+    flex-wrap: wrap;
+    height: auto;
 }
 
 .wedding-item-actions :deep(.v-btn) {
     font-family: var(--wedding-secondary-font, Georgia, serif);
     font-size: 0.95rem;
     letter-spacing: normal;
-    padding-inline: 0.75rem;
+    padding-inline: 1rem;
     text-transform: none;
 }
 

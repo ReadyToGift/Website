@@ -19,7 +19,11 @@ import { db } from "@/db";
 import AstroLayout from "@/layouts/AstroLayout.astro";
 import { fulfillments, items, lists as listsTable } from "@/schema";
 import { getQuackbackUrl, quackbackSsoEnabled } from "@/server/quackback";
-import { groupListItems, WEDDING_PRICE_GROUPS } from "@/utils/listItems";
+import {
+    getItemImageUrl,
+    groupListItems,
+    WEDDING_PRICE_GROUPS,
+} from "@/utils/listItems";
 import { addWeddingFulfillments } from "@/utils/weddingContributions";
 import { focusPosition } from "@/utils/weddingFocus";
 import {
@@ -96,6 +100,29 @@ const itemGroups = groupListItems({
     rangeSeparator: "–",
     wishlistOwner: canManage,
 });
+const firstSectionImage = weddingSections
+    .flatMap((section) => [
+        section.imageUrl || section.imageData || section.image,
+        ...(Array.isArray(section.images)
+            ? section.images.map(
+                  (image) => image.imageUrl || image.imageData || image.image,
+              )
+            : []),
+    ])
+    .find((image) => typeof image === "string" && image.length > 0);
+const firstItemImage = weddingItems
+    .map((item) => getItemImageUrl(item))
+    .find((image) => typeof image === "string" && image.length > 0);
+const socialImage = firstSectionImage || firstItemImage;
+const pageTitle = `${list.title} - ReadyTo.Gift`;
+const pageDescription =
+    list.description?.trim() || `View ${list.title} on ReadyTo.Gift.`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.url.origin).href;
+const metaImage = socialImage
+    ? new URL(socialImage, Astro.url.origin).href
+    : list.author
+      ? new URL(`/api/avatar/${list.author}.png`, Astro.url.origin).href
+      : undefined;
 const accentColor = normalizeWeddingAccent(list.accentColor);
 const accentTheme = weddingAccentTheme(accentColor);
 const primaryFont = normalizeWeddingFont(
@@ -127,7 +154,10 @@ const editableList = {
 ---
 
 <AstroLayout
-    title={list.title}
+    title={pageTitle}
+    description={pageDescription}
+    image={metaImage}
+    url={canonicalUrl}
     accentColor={accentColor}
     bodyStyle={bodyStyle}
     pageClass="wedding-page"
@@ -176,7 +206,9 @@ const editableList = {
             <h1>{list.title}</h1>
             <div class="subheader">
                 {weddingDate && <span class="weddingDate">{weddingDate}</span>}
-                {weddingDate && list.registryTitle && <span> &bull; </span>}
+                {weddingDate && list.registryTitle && (
+                    <span class="wedding-subheader-separator"> &bull; </span>
+                )}
                 {list.registryTitle && (
                     <span class="registryTitle">{list.registryTitle}</span>
                 )}
@@ -219,22 +251,24 @@ const editableList = {
         <div class="wedding-registry" id="registry">
             <div class="wedding-items-header">
                 <h2>The registry</h2>
-                <div class="items-controls">
-                    {canManage && (
-                        <div class="create-item-slot">
-                            <WeddingCreateItem
-                                inline
-                                list={editableList}
-                                client:only="vue"
-                            />
-                        </div>
-                    )}
-                    {itemsWithFulfillments.length > 0 && (
-                        <div class="view-toggle-slot">
-                            <WeddingItemsViewToggle client:only="vue" />
-                        </div>
-                    )}
-                </div>
+                {(canManage || itemsWithFulfillments.length > 0) && (
+                    <div class="items-controls">
+                        {canManage && (
+                            <div class="create-item-slot">
+                                <WeddingCreateItem
+                                    inline
+                                    list={editableList}
+                                    client:only="vue"
+                                />
+                            </div>
+                        )}
+                        {itemsWithFulfillments.length > 0 && (
+                            <div class="view-toggle-slot">
+                                <WeddingItemsViewToggle client:only="vue" />
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
             {itemGroups.length > 0 ? (
                 <div class="registry-groups">

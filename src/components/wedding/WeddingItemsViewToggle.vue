@@ -72,7 +72,7 @@ watch(mode, (value) => {
     font-family: var(--wedding-secondary-font, Georgia, serif);
     font-size: 0.95rem;
     min-width: 5.5rem;
-    padding-inline: 0.75rem;
+    padding-inline: 1rem;
     text-transform: none;
 }
 

@@ -129,6 +129,13 @@ const publicationMessage = computed(() => {
 </script>
 
 <style scoped>
+.wedding-help-button.is-standalone {
+    min-height: 3rem;
+    padding-inline: 1rem;
+}
+</style>
+
+<style scoped>
 .wedding-help-button {
     color: var(--wedding-accent, #083c62);
     font-size: 0.95rem;

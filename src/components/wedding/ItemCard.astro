@@ -17,11 +17,17 @@ const formattedPrice =
           }).format(item.price)
         : null;
 const contributionTotal = item.contributionTotal || 0;
-const formattedContributionTotal = item.contributionCount
+const formattedContributionTotal = item.allowContributions
     ? new Intl.NumberFormat("en-GB", {
           currency: list.currency || "GBP",
           style: "currency",
       }).format(contributionTotal)
+    : null;
+const formattedContributionGoal = item.allowContributions && item.price != null
+    ? new Intl.NumberFormat("en-GB", {
+          currency: list.currency || "GBP",
+          style: "currency",
+      }).format(item.price)
     : null;
 const contributionProgress =
     item.price > 0 ? Math.min(100, (contributionTotal / item.price) * 100) : 0;
@@ -97,8 +103,9 @@ const listForClient = {
                 {showFulfillment && formattedContributionTotal && (
                     <span class="item-status">
                         {formattedContributionTotal}
-                        {formattedPrice ? ` / ${formattedPrice}` : ""}{" "}
-                        contributed
+                        {formattedContributionGoal
+                            ? ` / ${formattedContributionGoal}`
+                            : " contributed"}
                     </span>
                 )}
                 {showFulfillment &&
@@ -267,6 +274,10 @@ const listForClient = {
     .item-bottom {
         align-items: stretch;
         flex-direction: column;
+    }
+
+    .item-actions-slot {
+        min-width: 0;
     }
 }
 </style>

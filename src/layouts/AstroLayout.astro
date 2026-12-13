@@ -2,10 +2,24 @@
 import AstroNav from "@/components/AstroNav.astro";
 import Layout from "./Layout.astro";
 
-const { accentColor, bodyStyle, pageClass, title } = Astro.props;
+const {
+    accentColor,
+    bodyStyle,
+    description,
+    image,
+    pageClass,
+    title,
+    url,
+} = Astro.props;
 ---
 
-<Layout title={title} bodyStyle={bodyStyle}>
+<Layout
+    title={title}
+    description={description}
+    image={image}
+    url={url}
+    bodyStyle={bodyStyle}
+>
     <AstroNav accentColor={accentColor} pageClass={pageClass}>
         <slot name="pageActions" />
     </AstroNav>
