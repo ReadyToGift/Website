@@ -124,6 +124,10 @@ export const POST = async (context) => {
         );
         const successUrl = new URL(listUrl);
         successUrl.searchParams.set("payment", "success");
+        successUrl.searchParams.set(
+            "previousExpiry",
+            String(list.publicExpiry?.getTime() ?? 0),
+        );
         const checkout = await polar.checkouts.create({
             products: [POLAR_WEDDING_PRODUCT_ID],
             customer_id: customer.id,

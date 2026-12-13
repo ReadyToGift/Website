@@ -1,7 +1,10 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { lists, weddingListPurchases } from "@/schema";
-import { addPublicationMonths } from "@/utils/weddingPublication";
+import {
+    addPublicationMonths,
+    scheduleWeddingPurchases,
+} from "@/utils/weddingPublication";
 
 export const recordWeddingPayment = async (event, productId) => {
     const order = event.data;
@@ -85,36 +88,42 @@ export const recordWeddingRefund = async (event, productId) => {
         .select()
         .from(weddingListPurchases)
         .where(eq(weddingListPurchases.orderId, order.id));
-    if (!purchase || purchase.refundedAt) return;
+    if (!purchase) return;
 
     const refundedAt = new Date(event.timestamp);
-    await db
-        .update(weddingListPurchases)
-        .set({ refundedAt })
-        .where(eq(weddingListPurchases.orderId, order.id));
+    if (Number.isNaN(refundedAt.getTime())) {
+        throw new Error(`Wedding order ${order.id} has invalid refund time`);
+    }
+    if (!purchase.refundedAt) {
+        await db
+            .update(weddingListPurchases)
+            .set({ refundedAt })
+            .where(eq(weddingListPurchases.orderId, order.id));
+    }
 
     if (!purchase.listId) return;
-    const [latest] = await db
-        .select({ expiresAt: weddingListPurchases.expiresAt })
+    const remaining = await db
+        .select()
         .from(weddingListPurchases)
         .where(
             and(
                 eq(weddingListPurchases.listId, purchase.listId),
                 isNull(weddingListPurchases.refundedAt),
             ),
-        )
-        .orderBy(desc(weddingListPurchases.expiresAt))
-        .limit(1);
-    const [list] = await db
-        .select({ private: lists.private })
-        .from(lists)
-        .where(eq(lists.id, purchase.listId));
-    if (!list) return;
+        );
+    const schedule = scheduleWeddingPurchases(remaining);
+    for (const term of schedule) {
+        await db
+            .update(weddingListPurchases)
+            .set({ startsAt: term.startsAt, expiresAt: term.expiresAt })
+            .where(eq(weddingListPurchases.orderId, term.orderId));
+    }
+    const latestExpiry = schedule.at(-1)?.expiresAt ?? null;
     await db
         .update(lists)
         .set({
-            private: !latest || latest.expiresAt <= new Date() || list.private,
-            publicExpiry: latest?.expiresAt ?? null,
+            private: !latestExpiry || latestExpiry <= new Date(),
+            publicExpiry: latestExpiry,
         })
         .where(eq(lists.id, purchase.listId));
 };

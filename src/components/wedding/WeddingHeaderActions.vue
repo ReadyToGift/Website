@@ -11,7 +11,7 @@
         @updateList="handleUpdate"
     />
     <v-btn
-        v-if="canManage && billingEnabled && !published && !paymentReturning"
+        v-if="canManage && billingEnabled && !paymentReturning"
         rounded="0"
         variant="text"
         :loading="checkingOut"
@@ -21,7 +21,7 @@
         {{ checkoutLabel }}
     </v-btn>
     <v-btn
-        v-if="canManage && paymentReturning && !published"
+        v-if="canManage && paymentReturning"
         rounded="0"
         variant="text"
         disabled
@@ -104,16 +104,29 @@ onMounted(async () => {
 });
 
 onMounted(() => {
-    if (!props.canManage || !paymentReturning || published.value) return;
+    if (!props.canManage || !paymentReturning) return;
+    const previousExpiry = Number(
+        new URLSearchParams(window.location.search).get("previousExpiry"),
+    );
+    const publicationUpdated = (list) =>
+        !list.private && new Date(list.publicExpiry).getTime() > previousExpiry;
+    const clearPaymentReturn = () => {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("payment");
+        url.searchParams.delete("previousExpiry");
+        window.location.replace(url.href);
+    };
+    if (publicationUpdated(props.list)) {
+        clearPaymentReturn();
+        return;
+    }
     let attempts = 0;
     const checkPublication = async () => {
         const [response] = await handleFetch(
             `/api/content/list?listId=${encodeURIComponent(props.list.id)}`,
         );
-        if (response?.list && !response.list.private) {
-            const url = new URL(window.location.href);
-            url.searchParams.delete("payment");
-            window.location.replace(url.href);
+        if (response?.list && publicationUpdated(response.list)) {
+            clearPaymentReturn();
             return;
         }
         if (++attempts < 12) window.setTimeout(checkPublication, 2500);
