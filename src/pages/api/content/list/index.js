@@ -229,8 +229,7 @@ export const GET = async (context) => {
                         : 0,
                     contributionCount: revealContributions
                         ? contributionRows.filter(
-                              (contribution) =>
-                                  contribution.item === item.id,
+                              (contribution) => contribution.item === item.id,
                           ).length
                         : 0,
                 };
@@ -606,9 +605,11 @@ export const PUT = async (context) => {
                       )
                     : null;
         const newSectionImageIDs = [];
+        if ("weddingSections" in changes && existingList.type !== "wedding") {
+            delete changes.weddingSections;
+        }
         if ("weddingSections" in changes) {
             if (
-                existingList.type !== "wedding" ||
                 !Array.isArray(changes.weddingSections) ||
                 changes.weddingSections.length > WEDDING_MAX_SECTIONS
             ) {
