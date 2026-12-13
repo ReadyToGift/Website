@@ -144,22 +144,24 @@ const galleryImages = Array.isArray(section?.images)
     width: 100%;
 }
 
-.list-section-image-text .section-image {
-    grid-column: 1;
-}
+@media (min-width: 769px) {
+    .list-section-image-text .section-image {
+        grid-column: 1;
+    }
 
-.list-section-image-text .section-copy {
-    grid-column: 2;
-}
+    .list-section-image-text .section-copy {
+        grid-column: 2;
+    }
 
-.list-section-text-image .section-image {
-    grid-column: 2;
-    grid-row: 1;
-}
+    .list-section-text-image .section-image {
+        grid-column: 2;
+        grid-row: 1;
+    }
 
-.list-section-text-image .section-copy {
-    grid-column: 1;
-    grid-row: 1;
+    .list-section-text-image .section-copy {
+        grid-column: 1;
+        grid-row: 1;
+    }
 }
 
 @media (max-width: 768px) {
@@ -168,15 +170,7 @@ const galleryImages = Array.isArray(section?.images)
         grid-template-columns: 1fr;
     }
 
-    .section-content > .section-image {
-        grid-column: auto;
-        grid-row: auto;
-        width: 100%;
-    }
-
     .list-section-text-image .section-content .section-copy {
-        grid-column: auto;
-        grid-row: auto;
         order: -1;
     }
 
