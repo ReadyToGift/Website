@@ -29,15 +29,6 @@
         Payment processing — refresh shortly
     </v-btn>
     <v-btn
-        v-if="canManage && published"
-        class="wedding-public-status"
-        rounded="0"
-        variant="text"
-        disabled
-    >
-        Public until {{ expiryLabel }}
-    </v-btn>
-    <v-btn
         v-if="published"
         class="wedding-share-button"
         :class="{ 'is-standalone': !canManage }"
@@ -219,10 +210,6 @@ const handleUpdate = ({ list: updatedList }) => {
 </script>
 
 <style scoped>
-.wedding-public-status.v-btn--disabled {
-    opacity: 1;
-}
-
 .wedding-share-button.is-standalone {
     background: var(--wedding-paper, #fff);
     border: 1px solid var(--wedding-accent, #083c62);
