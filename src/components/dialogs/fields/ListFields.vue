@@ -67,17 +67,11 @@
         maxlength="32"
         :counter="list.type !== 'wedding'"
         @input="shortUrlChanged"
-        :prefix="list.type === 'wedding' ? `${origin}/wedding/` : undefined"
-        :placeholder="list.type === 'wedding' ? 'your-wedding-url' : undefined"
-        :persistent-placeholder="list.type === 'wedding'"
-        :hint="
-            list.type === 'wedding'
-                ? undefined
-                : list.shortUrl
-                  ? `Your short URL will be: ${origin}/${list.type === 'wedding' ? 'wedding/' : ''}${list.shortUrl}`
-                  : 'Set a memorable short URL for your list'
+        :prefix="`${origin}/${list.type === 'wedding' ? 'wedding/' : ''}`"
+        :placeholder="
+            list.type === 'wedding' ? 'your-wedding-url' : 'your-short-url'
         "
-        :persistent-hint="list.type !== 'wedding'"
+        persistent-placeholder
         hide-details="auto"
         :disabled="list.private && list.type !== 'wedding'"
         :required="list.type === 'wedding'"
