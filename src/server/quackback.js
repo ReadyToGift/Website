@@ -23,6 +23,7 @@ export const signQuackbackToken = (user) => {
     const claims = encode({
         sub: user.id,
         email: user.email,
+        email_verified: user.emailVerified === true,
         name: user.name,
         exp: Math.floor(Date.now() / 1000) + 300,
     });

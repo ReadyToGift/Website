@@ -14,9 +14,11 @@ import WeddingHeaderActions from "@/components/wedding/WeddingHeaderActions.vue"
 import WeddingItemsViewToggle from "@/components/wedding/WeddingItemsViewToggle.vue";
 import WeddingSection from "@/components/wedding/WeddingSection.astro";
 import WeddingSectionsManager from "@/components/wedding/WeddingSectionsManager.vue";
+import WeddingSupport from "@/components/wedding/WeddingSupport.vue";
 import { db } from "@/db";
 import AstroLayout from "@/layouts/AstroLayout.astro";
 import { fulfillments, items, lists as listsTable } from "@/schema";
+import { getQuackbackUrl, quackbackSsoEnabled } from "@/server/quackback";
 import { groupListItems, WEDDING_PRICE_GROUPS } from "@/utils/listItems";
 import { addWeddingFulfillments } from "@/utils/weddingContributions";
 import { focusPosition } from "@/utils/weddingFocus";
@@ -130,6 +132,14 @@ const editableList = {
     bodyStyle={bodyStyle}
     pageClass="wedding-page"
 >
+    <WeddingSupport
+        slot="pageActions"
+        accentColor={accentColor}
+        instanceUrl={getQuackbackUrl()}
+        ssoEnabled={quackbackSsoEnabled}
+        authenticated={!!user}
+        client:only="vue"
+    />
     <GlobalDialogs client:only="vue" />
     <script is:inline>
     try {
