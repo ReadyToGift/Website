@@ -1,17 +1,11 @@
 <template>
     <v-dialog
         :max-width="
-            listTypeSelected
-                ? newList.type === 'wedding'
-                    ? $vuetify.display.mobile
-                        ? '100%'
-                        : '500px'
-                    : $vuetify.display.mobile
-                      ? '100%'
-                      : '90%'
-                : $vuetify.display.mobile
-                  ? '100%'
-                  : '400px'
+            $vuetify.display.mobile
+                ? '100%'
+                : newList.type === 'wedding'
+                  ? '500px'
+                  : '90%'
         "
         :fullscreen="$vuetify.display.mobile"
         v-model="dialogOpen"
@@ -23,12 +17,12 @@
                 base-color="primary"
                 :variant="variant"
                 :disabled="disabled"
-                title="Create a new list"
+                :title="listType === 'wedding' ? 'Create a wedding list' : 'Create a new list'"
                 size="large"
                 rounded="pill"
                 v-if="!hideActivator && !$vuetify.display.mobile"
             >
-                Create List
+                {{ listType === "wedding" ? "Create Wedding List" : "Create List" }}
             </v-btn>
             <v-btn
                 v-bind="activatorProps"
@@ -36,40 +30,14 @@
                 base-color="primary"
                 :variant="variant"
                 :disabled="disabled"
-                title="Create a new list"
+                :title="listType === 'wedding' ? 'Create a wedding list' : 'Create a new list'"
                 rounded="pill"
                 v-else-if="!hideActivator"
             />
         </template>
 
         <template v-slot:default="{ isActive }">
-            <v-card v-if="!listTypeSelected" title="Choose List Type">
-                <v-card-text class="d-flex flex-column ga-4">
-                    <v-btn
-                        :prepend-icon="mdiFormatListBulleted"
-                        variant="outlined"
-                        size="large"
-                        @click="selectListType('standard')"
-                    >
-                        Standard List
-                    </v-btn>
-                    <v-btn
-                        :prepend-icon="mdiRing"
-                        variant="outlined"
-                        size="large"
-                        @click="selectListType('wedding')"
-                    >
-                        Wedding Wishlist{{
-                            weddingPrice ? ` (${weddingPrice} to publish)` : ""
-                        }}
-                    </v-btn>
-                </v-card-text>
-                <v-card-actions>
-                    <v-btn text="Cancel" @click="isActive.value = false" />
-                </v-card-actions>
-            </v-card>
             <v-card
-                v-else
                 :title="
                     newList.type === 'wedding'
                         ? 'New Wedding Wishlist'
@@ -227,7 +195,7 @@
 </template>
 
 <script>
-import { mdiAlert, mdiFormatListBulleted, mdiPlus, mdiRing } from "@mdi/js";
+import { mdiAlert, mdiPlus } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
 import {
     VAlert,
@@ -274,6 +242,10 @@ export default {
             type: Object,
             default: () => ({}),
         },
+        listType: {
+            type: String,
+            default: "standard",
+        },
         private: {
             type: Boolean,
             default: false,
@@ -290,7 +262,6 @@ export default {
             dialogOpen: false,
             listId: null,
             loading: false,
-            listTypeSelected: false,
             weddingPrice: null,
             weddingDurationMonths: null,
             mdiAlert,
@@ -320,11 +291,10 @@ export default {
             if (open === true) {
                 this.listId = this.list.id;
                 this.newList.private = this.private;
-                this.listTypeSelected = false;
+                this.newList.type = this.listType;
             } else {
                 this.alert = false;
                 this.loading = false;
-                this.listTypeSelected = false;
                 this.newList = {
                     currency: "GBP",
                     accentColor: "#083C62",
@@ -424,10 +394,6 @@ export default {
 
             this.dialogOpen = false;
             this.loading = false;
-        },
-        selectListType(type) {
-            this.newList.type = type;
-            this.listTypeSelected = true;
         },
     },
 };

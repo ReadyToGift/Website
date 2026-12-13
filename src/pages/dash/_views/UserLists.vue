@@ -13,6 +13,7 @@
                         ref="createListDialog"
                         @createList="createList"
                         :private="tab === 'private'"
+                        :list-type="tab === 'wedding' ? 'wedding' : 'standard'"
                         :hide-activator="$vuetify.display.mobile"
                     />
                 </template>
@@ -155,7 +156,6 @@
                     </v-chip>
                 </v-tab>
                 <v-tab
-                    v-if="weddingLists.length"
                     value="wedding"
                     :prepend-icon="mdiHeart"
                     :disabled="!!quickCreateURL"
@@ -229,7 +229,7 @@
                         <v-skeleton-loader type="list-item-two-line" />
                     </template>
                 </v-tabs-window-item>
-                <v-tabs-window-item v-if="weddingLists.length" value="wedding">
+                <v-tabs-window-item value="wedding">
                     <v-list>
                         <ListCard
                             v-for="list in weddingLists"
@@ -238,6 +238,9 @@
                             :own-list="true"
                         />
                     </v-list>
+                    <v-alert v-if="!loading && !weddingLists.length" type="info" border="start" dense>
+                        Create a wedding wishlist to get started.
+                    </v-alert>
                 </v-tabs-window-item>
             </v-tabs-window>
         </v-sheet>
@@ -270,7 +273,7 @@ import {
     mdiSortDescending,
 } from "@mdi/js";
 import { useStore } from "@nanostores/vue";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import CreateList from "@/components/dialogs/CreateList.vue";
 import ListCard from "@/components/ListCard.vue";
@@ -278,7 +281,7 @@ import PWAPrompt from "@/components/PWAPrompt.vue";
 import { user as userStore } from "@/stores/auth";
 import { limits as limitsStore } from "@/stores/billing";
 import { create as createDialog } from "@/stores/dialogs";
-import { quickAction } from "@/stores/quickActions";
+import { quickAction, selectedListType } from "@/stores/quickActions";
 import { $prefs, updatePrefs as updateUserPrefs } from "@/stores/prefs";
 import {
     setCount as setListsCount,
@@ -344,6 +347,14 @@ const sorting = ref({
     ],
 });
 const tab = ref("public");
+watch(
+    [tab, () => props.savedOnly],
+    ([selectedTab, savedOnly]) => {
+        selectedListType.set(!savedOnly && selectedTab === "wedding" ? "wedding" : "standard");
+    },
+    { immediate: true },
+);
+onUnmounted(() => selectedListType.set("standard"));
 
 const privateLists = computed(() => {
     return lists.value.filter(

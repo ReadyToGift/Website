@@ -224,7 +224,7 @@ import {
 
 import { logOut as logOutUser, user as userStore } from "@/stores/auth";
 import { $prefs } from "@/stores/prefs";
-import { requestQuickAction } from "@/stores/quickActions";
+import { requestQuickAction, selectedListType } from "@/stores/quickActions";
 import { getVersionedAvatarPath } from "@/utils/avatar-url";
 import QuickSettings from "./dialogs/QuickSettings.vue";
 
@@ -266,16 +266,19 @@ export default {
             mdiStar,
             prefs,
             user,
+            selectedListType: useStore(selectedListType),
         };
     },
     computed: {
         canQuickCreate() {
             return this.activeSection === "lists" && Boolean(this.user);
         },
+        quickCreateType() {
+            if (this.$route.path.startsWith("/list/")) return "Item";
+            return this.selectedListType === "wedding" ? "Wedding List" : "List";
+        },
         quickActionLabel() {
-            return this.$route.path.startsWith("/list/")
-                ? "Create an item"
-                : "Create a list";
+            return `Create ${this.quickCreateType === "Item" ? "an" : "a"} ${this.quickCreateType}`;
         },
         mobileTab() {
             return this.supportOpen ? "support" : this.activeSection;
