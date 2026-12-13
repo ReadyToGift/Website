@@ -44,7 +44,7 @@
                         : 'New List'
                 "
             >
-                <v-card-text>
+                <v-card-text class="d-flex flex-column ga-4">
                     <ListFields v-model:list="newList" />
                     <v-alert
                         v-if="
@@ -52,7 +52,6 @@
                         "
                         type="info"
                         variant="tonal"
-                        class="mt-4"
                     >
                         Create a private draft now.
                         <template v-if="weddingPrice && weddingDurationMonths">
@@ -70,7 +69,7 @@
                         v-if="alert"
                         type="error"
                         border="start"
-                        class="mt-4 min-w-0 overflow-visible flex-shrink-1"
+                        class="min-w-0 overflow-visible flex-shrink-1"
                         elevation="2"
                         :icon="mdiAlert"
                         :title="alert.title"
@@ -84,7 +83,7 @@
                         "
                         type="warning"
                         border="start"
-                        class="mt-4 min-w-0 overflow-visible flex-shrink-1"
+                        class="min-w-0 overflow-visible flex-shrink-1"
                         elevation="2"
                         variant="tonal"
                     >
@@ -131,7 +130,7 @@
                         "
                         type="warning"
                         border="start"
-                        class="mt-4 min-w-0 overflow-visible flex-shrink-1"
+                        class="min-w-0 overflow-visible flex-shrink-1"
                         elevation="2"
                         variant="tonal"
                     >

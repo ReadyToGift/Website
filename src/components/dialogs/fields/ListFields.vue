@@ -3,15 +3,15 @@
         label="Title"
         v-model.trim="list.title"
         maxlength="128"
-        counter
+        :counter="list.type !== 'wedding'"
         autofocus
         hide-details="auto"
     >
-        <template #details>
+        <template
+            #details
+            v-if="previousValues.title && previousValues.title !== list.title"
+        >
             <RevertPrompt
-                v-if="
-                    previousValues.title && previousValues.title !== list.title
-                "
                 :previous-value="previousValues.title"
                 @revert="revertValue('title')"
             />
@@ -26,12 +26,13 @@
         hint="This field supports markdown!"
         hide-details="auto"
     >
-        <template #details>
+        <template
+            #details
+            v-if="
+                previousValues.description && previousValues.description !== list.description
+            "
+        >
             <RevertPrompt
-                v-if="
-                    previousValues.description &&
-                    previousValues.description !== list.description
-                "
                 :previous-value="previousValues.description"
                 @revert="revertValue('description')"
             />
@@ -48,12 +49,13 @@
         "
         hide-details="auto"
     >
-        <template #details>
+        <template
+            #details
+            v-if="
+                previousValues.currency && previousValues.currency !== list.currency
+            "
+        >
             <RevertPrompt
-                v-if="
-                    previousValues.currency &&
-                    previousValues.currency !== list.currency
-                "
                 :previous-value="previousValues.currency"
                 @revert="revertValue('currency')"
             />
@@ -63,7 +65,7 @@
         :label="list.type === 'wedding' ? 'Wedding URL' : 'Short URL'"
         v-model.trim="list.shortUrl"
         maxlength="32"
-        counter
+        :counter="list.type !== 'wedding'"
         @input="shortUrlChanged"
         :prefix="list.type === 'wedding' ? `${origin}/wedding/` : undefined"
         :placeholder="list.type === 'wedding' ? 'your-wedding-url' : undefined"
@@ -80,12 +82,13 @@
         :disabled="list.private && list.type !== 'wedding'"
         :required="list.type === 'wedding'"
     >
-        <template #details>
+        <template
+            #details
+            v-if="
+                previousValues.shortUrl && previousValues.shortUrl !== list.shortUrl
+            "
+        >
             <RevertPrompt
-                v-if="
-                    previousValues.shortUrl &&
-                    previousValues.shortUrl !== list.shortUrl
-                "
                 :previous-value="previousValues.shortUrl"
                 @revert="revertValue('shortUrl')"
             />
@@ -113,7 +116,7 @@
             v-model="list.secondaryFont"
             label="Secondary font"
         />
-        <div class="accent-picker mt-4">
+        <div class="accent-picker">
             <div class="accent-picker-title">Accent colour</div>
             <fieldset class="accent-options">
                 <button
@@ -144,7 +147,7 @@
             </label>
         </div>
     </template>
-    <v-label v-if="list.type !== 'wedding'" class="mt-4 mb-0">
+    <v-label v-if="list.type !== 'wedding'" class="mb-0">
         List Privacy
     </v-label>
     <v-switch
