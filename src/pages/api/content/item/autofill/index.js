@@ -14,6 +14,7 @@ import {
     POLAR_ACCESS_TOKEN,
 } from "astro:env/server";
 import { createPolar } from "@polar-sh/sdk/2026-10";
+import { countries } from "country-data-list";
 import { eq } from "drizzle-orm";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import { TidyURL } from "tidy-url";
@@ -37,6 +38,11 @@ const bandwidthCostPerGB = {
     currency: "usd",
     amount: 8,
 };
+
+const getCountryFromCurrency = (currency) =>
+    countries.all.find((country) =>
+        country.currencies?.includes(currency?.toUpperCase()),
+    )?.alpha2 || "GB";
 
 const formatTitle = (data, site) => {
     let { title, description } = data;
@@ -352,18 +358,7 @@ export const POST = async (context) => {
                 );
             }
 
-            const countryMap = {
-                USD: "us",
-                GBP: "gb",
-                EUR: "eu",
-                AUD: "au",
-                CAD: "ca",
-            };
-
-            let country = "";
-            if (currency && countryMap[currency]) {
-                country = countryMap[currency];
-            }
+            const country = getCountryFromCurrency(currency);
 
             const site = getSite(url);
 

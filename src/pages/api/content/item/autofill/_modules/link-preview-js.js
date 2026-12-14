@@ -2,10 +2,60 @@
 
 import AbortController from "abort-controller";
 import * as cheerio from "cheerio";
+import { countries, currencies, currencySymbolMap } from "country-data-list";
 import fetch from "cross-fetch";
 import urlObj from "url";
 import { CONSTANTS } from "./constants.js";
 import getSite from "./get-site.js";
+
+const currencyCodes = new Set(currencies.all.map(({ code }) => code));
+
+function normalizeCurrency(value, countryCode) {
+    if (typeof value !== "string" || !value.trim()) return null;
+
+    const currency = value.trim();
+    const currencyCode = currency.toUpperCase();
+    if (currencyCodes.has(currencyCode)) return currencyCode;
+
+    const country = countries.all.find(
+        (entry) =>
+            entry.alpha2 === countryCode?.toUpperCase() ||
+            entry.alpha3 === countryCode?.toUpperCase(),
+    );
+    const matchingSymbols = currencySymbolMap.filter(
+        (entry) => entry.symbol && currency.includes(entry.symbol),
+    );
+    const countryCurrency = country?.currencies?.find((code) =>
+        matchingSymbols.some((entry) => entry.code === code),
+    );
+
+    if (countryCurrency) return countryCurrency;
+    const uniqueCodes = [...new Set(matchingSymbols.map(({ code }) => code))];
+    if (uniqueCodes.length === 1) return uniqueCodes[0];
+
+    return null;
+}
+
+function getCountryCode(doc, url) {
+    const locale =
+        doc("html").attr("lang") ||
+        metaTagContent(doc, "og:locale", "property") ||
+        metaTagContent(doc, "og:locale", "name");
+    const localeCountry = locale?.match(/[-_]([a-z]{2})$/i)?.[1];
+    if (localeCountry) return localeCountry.toUpperCase();
+
+    try {
+        const suffix = new URL(url).hostname.split(".").at(-1).toUpperCase();
+        if (suffix === "UK") return "GB";
+        if (countries.all.some((country) => country.alpha2 === suffix)) {
+            return suffix;
+        }
+    } catch {
+        // Leave ambiguous symbols unresolved when country context is unavailable.
+    }
+
+    return null;
+}
 
 function throwOnLoopback(address) {
     if (CONSTANTS.REGEX_LOOPBACK.test(address)) {
@@ -118,14 +168,27 @@ function getImages(doc, rootUrl, imagesPropertyType) {
 
 function getPrice(doc, url) {
     const site = getSite(url);
+    const countryCode = getCountryCode(doc, url);
 
     const metaTagPrice =
         metaTagContent(doc, "og:price:amount", "property") ||
         metaTagContent(doc, "product:price:amount", "property");
-    if (metaTagPrice) return { price: parseFloat(metaTagPrice) };
+    const metaTagCurrency =
+        metaTagContent(doc, "og:price:currency", "property") ||
+        metaTagContent(doc, "product:price:currency", "property") ||
+        metaTagContent(doc, "priceCurrency", "itemprop");
+    if (metaTagPrice) {
+        return {
+            price: parseFloat(metaTagPrice),
+            currency: normalizeCurrency(metaTagCurrency, countryCode),
+        };
+    }
 
     if (site === "amazon") {
-        const currency = doc("span.a-price-symbol").first().text();
+        const currency = normalizeCurrency(
+            doc("span.a-price-symbol").first().text(),
+            countryCode,
+        );
         const wholePriceText = doc("span.a-price-whole")
             .first()
             .contents()
@@ -178,7 +241,12 @@ function getPrice(doc, url) {
                             price = parseFloat(extractedPrice);
                             const currencyMatch = text.match(/[^\d.,\s]+/);
 
-                            if (currencyMatch) currency = currencyMatch[0];
+                            if (currencyMatch) {
+                                currency = normalizeCurrency(
+                                    currencyMatch[0],
+                                    countryCode,
+                                );
+                            }
 
                             console.log({ currency });
                         }
@@ -191,49 +259,17 @@ function getPrice(doc, url) {
     }
 }
 
-function parseTextResponse(body, url, options = {}) {
-    const doc = cheerio.load(body);
-
-    return {
-        url,
-        title: getTitle(doc, url),
-        description: getDescription(doc),
-        images: getImages(doc, url, options.imagesPropertyType),
-        price: getPrice(doc, url),
-    };
-}
-
-function parseUnknownResponse(body, url, options = {}) {
-    return parseTextResponse(body, url, options);
-}
-
 function parseResponse(response, options) {
     try {
         // console.log("[link-preview-js] response", response);
-        let contentType = response.headers["content-type"];
-        let contentTypeTokens = [];
-        let charset = null;
-
-        if (!contentType) {
-            return parseUnknownResponse(response.data, response.url, options);
-        }
-
-        if (contentType.includes(";")) {
-            contentTypeTokens = contentType.split(";");
-            contentType = contentTypeTokens[0];
-
-            for (const token of contentTypeTokens) {
-                if (token.indexOf("charset=") !== -1) {
-                    charset = token.split("=")[1];
-                }
-            }
-        }
-
-        const htmlString = response.data;
+        const doc = cheerio.load(response.data);
 
         return {
-            ...parseUnknownResponse(htmlString, response.url, options),
-            charset,
+            url: response.url,
+            title: getTitle(doc, response.url),
+            description: getDescription(doc),
+            images: getImages(doc, response.url, options.imagesPropertyType),
+            price: getPrice(doc, response.url),
         };
     } catch (e) {
         throw new Error(
