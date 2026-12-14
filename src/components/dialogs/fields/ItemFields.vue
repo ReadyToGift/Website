@@ -19,13 +19,11 @@
                     : undefined
             "
         >
-            <template #details>
+            <template
+                #append-inner
+                v-if="previousValues.title && previousValues.title !== item.title"
+            >
                 <RevertPrompt
-                    v-if="
-                        previousValues.title &&
-                        previousValues.title !== item.title
-                    "
-                    :previous-value="previousValues.title"
                     @revert="revertValue('title')"
                 />
             </template>
@@ -53,13 +51,11 @@
                     : undefined
             "
         >
-            <template #details>
+            <template
+                #append-inner
+                v-if="previousValues.description && previousValues.description !== item.description"
+            >
                 <RevertPrompt
-                    v-if="
-                        previousValues.description &&
-                        previousValues.description !== item.description
-                    "
-                    :previous-value="previousValues.description"
                     @revert="revertValue('description')"
                 />
             </template>
@@ -83,10 +79,11 @@
                     : undefined
             "
         >
-            <template #details>
+            <template
+                #append-inner
+                v-if="previousValues.url && previousValues.url !== item.url"
+            >
                 <RevertPrompt
-                    v-if="previousValues.url && previousValues.url !== item.url"
-                    :previous-value="previousValues.url"
                     @revert="revertValue('url')"
                 />
             </template>
@@ -159,15 +156,11 @@
             persistent-hint
             hint='Leave this blank or set it to 0 to place it in the "Flexible Gifts" category'
         >
-            <template #details>
+            <template
+                #append-inner
+                v-if="previousValues.price && previousValues.price !== item.price"
+            >
                 <RevertPrompt
-                    v-if="
-                        previousValues.price &&
-                        previousValues.price !== item.price
-                    "
-                    :previous-value="
-                        getCurrency(currency).symbol + previousValues.price
-                    "
                     @revert="revertValue('price')"
                 />
             </template>

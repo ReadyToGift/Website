@@ -7,12 +7,8 @@
         autofocus
         hide-details="auto"
     >
-        <template
-            #details
-            v-if="previousValues.title && previousValues.title !== list.title"
-        >
+        <template #append-inner v-if="previousValues.title && previousValues.title !== list.title">
             <RevertPrompt
-                :previous-value="previousValues.title"
                 @revert="revertValue('title')"
             />
         </template>
@@ -26,14 +22,8 @@
         hint="This field supports markdown!"
         hide-details="auto"
     >
-        <template
-            #details
-            v-if="
-                previousValues.description && previousValues.description !== list.description
-            "
-        >
+        <template #append-inner v-if="previousValues.description && previousValues.description !== list.description">
             <RevertPrompt
-                :previous-value="previousValues.description"
                 @revert="revertValue('description')"
             />
         </template>
@@ -49,14 +39,8 @@
         "
         hide-details="auto"
     >
-        <template
-            #details
-            v-if="
-                previousValues.currency && previousValues.currency !== list.currency
-            "
-        >
+        <template #append-inner v-if="previousValues.currency && previousValues.currency !== list.currency">
             <RevertPrompt
-                :previous-value="previousValues.currency"
                 @revert="revertValue('currency')"
             />
         </template>
@@ -76,14 +60,8 @@
         :disabled="list.private && list.type !== 'wedding'"
         :required="list.type === 'wedding'"
     >
-        <template
-            #details
-            v-if="
-                previousValues.shortUrl && previousValues.shortUrl !== list.shortUrl
-            "
-        >
+        <template #append-inner v-if="previousValues.shortUrl && previousValues.shortUrl !== list.shortUrl">
             <RevertPrompt
-                :previous-value="previousValues.shortUrl"
                 @revert="revertValue('shortUrl')"
             />
         </template>

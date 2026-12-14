@@ -1,25 +1,18 @@
 <template>
-    <p
+    <v-btn
+        :icon="mdiUndoVariant"
+        variant="text"
+        density="compact"
+        size="small"
+        type="button"
+        aria-label="Revert to previous value"
+        title="Revert"
         @click="$emit('revert')"
-        class="d-flex ga-4 align-center font-weight-bold text-surface-variant cursor-pointer"
     >
-        <v-icon size="x-small" color="primary">
-            {{ mdiUndoVariant }}
-        </v-icon>
-        <span>
-            Revert to <span class="text-primary">{{ previousValue }}</span>
-        </span>
-    </p>
+    </v-btn>
 </template>
 
 <script setup>
 import { mdiUndoVariant } from "@mdi/js";
-import { VIcon } from "vuetify/components";
-
-defineProps({
-    previousValue: {
-        required: true,
-        type: [String, Number, Object, Array],
-    },
-});
+import { VBtn } from "vuetify/components";
 </script>
