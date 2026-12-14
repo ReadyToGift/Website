@@ -220,6 +220,16 @@ export default defineConfig({
                 access: "secret",
                 default: false,
             }),
+            AUTOFILL_ORDER: envField.string({
+                context: "server",
+                access: "secret",
+                default: "local,firecrawl,proxy",
+            }),
+            AUTOFILL_FIRECRAWL_API_KEY: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
             AUTOFILL_HTTP_PROXIES: envField.string({
                 context: "server",
                 access: "secret",

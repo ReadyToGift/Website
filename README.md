@@ -86,23 +86,25 @@ You can make use of the `FREE_TIER` limits to add limitations for users.
 
 #### Optional integrations
 
-| Variable                        | Description                                                                 |
-| ------------------------------- | --------------------------------------------------------------------------- |
-| `CLOUDFLARE_R2_ENDPOINT`        | Public base URL for images stored in Cloudflare R2. (Cloudflare only)       |
-| `UMAMI_URL`                     | Umami script URL. Configure with `UMAMI_ID` and optionally `UMAMI_DOMAINS`. |
-| `UMAMI_ID`                      | Umami website identifier.                                                   |
-| `UMAMI_DOMAINS`                 | Comma-separated domains on which analytics should run.                      |
-| `SENTRY_DSN`                    | Runtime Sentry DSN.                                                         |
-| `SENTRY_AUTH_TOKEN`             | Build-time Sentry token for uploading source maps.                          |
-| `AUTOFILL_USE_LOCAL_FETCH`      | Uses the local fetch implementation for autofill when `true`.               |
-| `AUTOFILL_HTTP_PROXIES`         | Optional proxy list for autofill requests.                                  |
-| `AUTOFILL_PROXY_USERNAME`       | Optional proxy username template.                                           |
-| `AUTOFILL_PROXY_PASSWORD`       | Optional proxy password.                                                    |
-| `AUTOFILL_PROXY_COUNTRY_PREFIX` | Optional country suffix used by the proxy provider.                         |
-| `AUTOFILL_PROXY_HOST`           | Optional proxy host.                                                        |
-| `AUTOFILL_PROXY_ATTEMPTS`       | Number of autofill proxy attempts; defaults to `3`.                         |
-| `QUACKBACK_URL`                 | Workspace URL, e.g. `https://feedback.example.com`. Unset by default.       |
-| `QUACKBACK_SECRET`              | Optional server-side widget signing secret for identifying signed-in users. |
+| Variable                        | Description                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_R2_ENDPOINT`        | Public base URL for images stored in Cloudflare R2. (Cloudflare only)                           |
+| `UMAMI_URL`                     | Umami script URL. Configure with `UMAMI_ID` and optionally `UMAMI_DOMAINS`.                     |
+| `UMAMI_ID`                      | Umami website identifier.                                                                       |
+| `UMAMI_DOMAINS`                 | Comma-separated domains on which analytics should run.                                          |
+| `SENTRY_DSN`                    | Runtime Sentry DSN.                                                                             |
+| `SENTRY_AUTH_TOKEN`             | Build-time Sentry token for uploading source maps.                                              |
+| `AUTOFILL_USE_LOCAL_FETCH`      | Uses the local fetch implementation for autofill when `true`.                                   |
+| `AUTOFILL_HTTP_PROXIES`         | Optional proxy list for autofill requests.                                                      |
+| `AUTOFILL_ORDER`                | Order of autofill sources, default is `local,firecrawl,proxy`. Will skip any that aren't set up |
+| `AUTOFILL_FIRECRAWL_API_KEY`    | Firecrawl API key for autofill.                                                                 |
+| `AUTOFILL_PROXY_USERNAME`       | Optional proxy username template.                                                               |
+| `AUTOFILL_PROXY_PASSWORD`       | Optional proxy password.                                                                        |
+| `AUTOFILL_PROXY_COUNTRY_PREFIX` | Optional country suffix used by the proxy provider.                                             |
+| `AUTOFILL_PROXY_HOST`           | Optional proxy host.                                                                            |
+| `AUTOFILL_PROXY_ATTEMPTS`       | Number of autofill proxy attempts; defaults to `3`.                                             |
+| `QUACKBACK_URL`                 | Workspace URL, e.g. `https://feedback.example.com`. Unset by default.                           |
+| `QUACKBACK_SECRET`              | Optional server-side widget signing secret for identifying signed-in users.                     |
 
 Cloudflare deployments use the bindings in `wrangler.jsonc` for D1, KV, and R2. The `CLOUDFLARE_*` account, database, bucket, and API token variables below are used by the migration and maintenance scripts rather than by the deployed Worker itself.
 

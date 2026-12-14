@@ -1,12 +1,19 @@
 // Modifed from https://github.com/OP-Engineering/link-preview-js
 
+import { AUTOFILL_FIRECRAWL_API_KEY } from "astro:env/server";
 import AbortController from "abort-controller";
 import * as cheerio from "cheerio";
 import { countries, currencies, currencySymbolMap } from "country-data-list";
 import fetch from "cross-fetch";
+import { Firecrawl } from "firecrawl";
 import urlObj from "url";
 import { CONSTANTS } from "./constants.js";
 import getSite from "./get-site.js";
+
+let firecrawl;
+if (AUTOFILL_FIRECRAWL_API_KEY) {
+    firecrawl = new Firecrawl({ apiKey: AUTOFILL_FIRECRAWL_API_KEY });
+}
 
 const currencyCodes = new Set(currencies.all.map(({ code }) => code));
 
@@ -276,6 +283,76 @@ function parseResponse(response, options) {
             `link-preview-js could not fetch link information ${e.toString()}`,
         );
     }
+}
+
+export async function getFirecrawlPreview({ url, country }) {
+    const doc = await firecrawl.scrape(url, {
+        onlyMainContent: true,
+        formats: ["html"],
+        location: {
+            country: country,
+        },
+    });
+
+    const metadata = doc.metadata ?? {};
+    const html = doc.html ?? "";
+    const responseUrl = metadata.ogUrl || doc.url || url;
+    const hasValue = (value) =>
+        value !== undefined &&
+        value !== null &&
+        (typeof value !== "string" || value.trim() !== "");
+
+    const images = [];
+    Object.keys(metadata)
+        .filter((key) => key.toLowerCase().includes("image"))
+        .forEach((key) => {
+            const image = metadata[key];
+            const imageUrls = Array.isArray(image) ? image : [image];
+            imageUrls.filter(hasValue).forEach((imageUrl) => {
+                images.push({
+                    src: imageUrl,
+                    location: "meta",
+                });
+            });
+        });
+
+    let htmlPreview = {};
+    if (
+        html &&
+        (!hasValue(metadata.title) ||
+            !hasValue(metadata.ogDescription) ||
+            images.length === 0 ||
+            !hasValue(metadata.price) ||
+            !hasValue(metadata.priceCurrency))
+    ) {
+        try {
+            htmlPreview = parseResponse({ url: responseUrl, data: html }, {});
+        } catch {
+            // Keep the Firecrawl metadata if the HTML fallback cannot be parsed.
+        }
+    }
+
+    const parsedPrice = htmlPreview.price ?? {};
+    const price = hasValue(metadata.price)
+        ? metadata.price
+        : parsedPrice.price;
+    const currency = hasValue(metadata.priceCurrency)
+        ? metadata.priceCurrency
+        : parsedPrice.currency;
+
+    return {
+        url: responseUrl,
+        title: hasValue(metadata.title) ? metadata.title : htmlPreview.title,
+        description: hasValue(metadata.ogDescription)
+            ? metadata.ogDescription
+            : htmlPreview.description,
+        images: images.length ? images : htmlPreview.images ?? [],
+        price: {
+            price,
+            currency,
+        },
+        size: 0, // TODO: Include firecrawl credit usage in polar events
+    };
 }
 
 /**

@@ -54,6 +54,7 @@
         "currency-codes": "^2.2.0",
         "dotenv": "^16.6.1",
         "drizzle-orm": "^0.45.4",
+        "firecrawl": "^4.59.0",
         "https-proxy-agent": "^9.1.0",
         "image-size": "^2.0.3",
         "mime-types": "^3.0.2",

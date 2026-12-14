@@ -2,8 +2,10 @@ import getBestImage from "./_modules/get-best-image.js";
 export const prerender = false;
 
 import {
+    AUTOFILL_FIRECRAWL_API_KEY,
     AUTOFILL_FREE_ALLOWANCE,
     AUTOFILL_HTTP_PROXIES,
+    AUTOFILL_ORDER,
     AUTOFILL_PROXY_ATTEMPTS,
     AUTOFILL_PROXY_COUNTRY_PREFIX,
     AUTOFILL_PROXY_HOST,
@@ -24,7 +26,10 @@ import { lists } from "@/schema";
 import { getUserAutofillMeter, getUserLimits } from "@/server/billing.js";
 import { enforceRateLimit } from "@/server/rate-limit";
 import getSite from "./_modules/get-site.js";
-import { getLinkPreview } from "./_modules/link-preview-js.js";
+import {
+    getFirecrawlPreview,
+    getLinkPreview,
+} from "./_modules/link-preview-js.js";
 
 let polar;
 
@@ -67,63 +72,90 @@ const formatTitle = (data, site) => {
 const getRequestMethods = ({ country }) => {
     const requestMethods = [];
 
-    if (AUTOFILL_USE_LOCAL_FETCH !== "false") {
-        requestMethods.push({
-            type: "standard",
-            name: "Local Fetch",
-        });
-    }
+    const autofillOrder = AUTOFILL_ORDER ? AUTOFILL_ORDER.split(",") : [];
 
-    const proxies = AUTOFILL_HTTP_PROXIES
-        ? AUTOFILL_HTTP_PROXIES.split(",")
-        : [];
+    autofillOrder.forEach((method) => {
+        switch (method) {
+            case "firecrawl":
+                if (AUTOFILL_FIRECRAWL_API_KEY) {
+                    requestMethods.push({
+                        type: "firecrawl",
+                        name: "Firecrawl",
+                        country: country,
+                    });
+                } else {
+                    console.log("Firecrawl not set up");
+                }
+                break;
+            case "local":
+                if (AUTOFILL_USE_LOCAL_FETCH) {
+                    requestMethods.push({ type: "local", name: "Local Fetch" });
+                } else {
+                    console.log("Local fetch not set up");
+                }
+                break;
+            case "proxy":
+                if (AUTOFILL_HTTP_PROXIES) {
+                    const proxies = AUTOFILL_HTTP_PROXIES
+                        ? AUTOFILL_HTTP_PROXIES.split(",")
+                        : [];
 
-    for (const [index, proxy] of proxies.entries()) {
-        requestMethods.push({
-            type: "proxy",
-            name: `Proxy ${index + 1}`,
-            proxy,
-        });
-    }
+                    for (const [index, proxy] of proxies.entries()) {
+                        requestMethods.push({
+                            type: "proxy",
+                            name: `Proxy ${index + 1}`,
+                            proxy,
+                        });
+                    }
 
-    let proxyUsername = AUTOFILL_PROXY_USERNAME;
-    const proxyCountryPrefix = AUTOFILL_PROXY_COUNTRY_PREFIX;
-    const proxyPassword = AUTOFILL_PROXY_PASSWORD;
-    const proxyHost = AUTOFILL_PROXY_HOST;
-    const proxyAttempts = parseInt(AUTOFILL_PROXY_ATTEMPTS) || 0;
+                    let proxyUsername = AUTOFILL_PROXY_USERNAME;
+                    const proxyCountryPrefix = AUTOFILL_PROXY_COUNTRY_PREFIX;
+                    const proxyPassword = AUTOFILL_PROXY_PASSWORD;
+                    const proxyHost = AUTOFILL_PROXY_HOST;
+                    const proxyAttempts =
+                        parseInt(AUTOFILL_PROXY_ATTEMPTS, 10) || 0;
 
-    if (
-        proxyUsername &&
-        proxyPassword &&
-        proxyHost &&
-        proxyAttempts &&
-        proxyAttempts > 0
-    ) {
-        if (proxyUsername && proxyUsername.includes("{country}")) {
-            if (country) {
-                proxyUsername = proxyUsername.replace(
-                    "{country}",
-                    proxyCountryPrefix + country,
-                );
-            } else {
-                proxyUsername = proxyUsername.replace("{country}", "");
-            }
+                    if (
+                        proxyUsername &&
+                        proxyPassword &&
+                        proxyHost &&
+                        proxyAttempts &&
+                        proxyAttempts > 0
+                    ) {
+                        if (proxyUsername?.includes("{country}")) {
+                            if (country) {
+                                proxyUsername = proxyUsername.replace(
+                                    "{country}",
+                                    proxyCountryPrefix + country.toLowerCase(),
+                                );
+                            } else {
+                                proxyUsername = proxyUsername.replace(
+                                    "{country}",
+                                    "",
+                                );
+                            }
+                        }
+
+                        for (let i = 0; i < proxyAttempts; i++) {
+                            const authPart =
+                                proxyUsername && proxyPassword
+                                    ? `${proxyUsername}:${proxyPassword}@`
+                                    : "";
+                            const proxyUrl = `http://${authPart}${proxyHost}`;
+
+                            requestMethods.push({
+                                type: "proxy",
+                                name: `Rotating Proxy ${i + 1}`,
+                                proxy: proxyUrl,
+                            });
+                        }
+                    }
+                } else {
+                    console.log("No proxies set up");
+                }
+                break;
         }
-
-        for (let i = 0; i < proxyAttempts; i++) {
-            const authPart =
-                proxyUsername && proxyPassword
-                    ? `${proxyUsername}:${proxyPassword}@`
-                    : "";
-            const proxyUrl = `http://${authPart}${proxyHost}`;
-
-            requestMethods.push({
-                type: "proxy",
-                name: `Rotating Proxy ${i + 1}`,
-                proxy: proxyUrl,
-            });
-        }
-    }
+    });
 
     return requestMethods;
 };
@@ -165,7 +197,15 @@ const getPreview = async ({
         };
 
         try {
-            const data = await getLinkPreview({ url }, fetchOptions);
+            let data;
+            if (method.type === "firecrawl") {
+                data = await getFirecrawlPreview({
+                    url,
+                    country: method.country,
+                });
+            } else {
+                data = await getLinkPreview({ url }, fetchOptions);
+            }
 
             await updateStatus({
                 attemptStatus: "processing",
@@ -323,9 +363,9 @@ export const POST = async (context) => {
             ]);
             const isCommunityItem = !list || list.author !== userID;
             const weddingList = !isCommunityItem && list.type === "wedding";
-            let autofillEnabled = weddingList || (isCommunityItem
-                ? isPro && limits.autofill
-                : limits.autofill);
+            let autofillEnabled =
+                weddingList ||
+                (isCommunityItem ? isPro && limits.autofill : limits.autofill);
 
             let consumedUnits = 0;
 
