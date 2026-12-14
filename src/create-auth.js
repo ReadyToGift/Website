@@ -15,7 +15,6 @@ import { jwt, magicLink, twoFactor } from "better-auth/plugins";
 import { and, eq, gt } from "drizzle-orm";
 import * as schema from "@/auth-schema";
 import { db } from "@/db";
-import { deleteCache, getCache, setCache } from "@/server/cache";
 import { waitUntil } from "@/server/platform";
 import {
     recordWeddingPayment,
@@ -310,13 +309,6 @@ export const createAuth = ({
         },
         verification: {
             storeInDatabase: true,
-        },
-        secondaryStorage: {
-            get: async (key) => await getCache(`auth:${key}`),
-            set: async (key, value, ttl) =>
-                // Better Auth supplies TTLs in seconds; setCache uses ms.
-                await setCache(`auth:${key}`, value, ttl * 1000),
-            delete: async (key) => await deleteCache(`auth:${key}`),
         },
     });
 };
