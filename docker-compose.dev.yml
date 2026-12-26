@@ -1,7 +1,7 @@
 services:
     redis:
         container_name: readytogift-redis
-        image: redis:latest@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
+        image: redis:latest@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
         restart: unless-stopped
         ports:
             - "127.0.0.1:6379:6379"
